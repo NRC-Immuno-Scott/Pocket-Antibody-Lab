@@ -219,7 +219,7 @@
     <div class="brand-mark" aria-hidden="true"><i class="llama-ear left"></i><i class="llama-ear right"></i><i class="llama-face"><i class="llama-muzzle"></i></i><i class="llama-tuft"></i><i class="llama-scarf"></i></div>
     <div>
       <h1>Pocket Antibody Lab</h1>
-      <p>A tiny playground for VHHs, linkers and Fc.</p>
+      <p>A tiny playground for antibodies &amp; CARs.</p>
       <p><a class="jump-link" href="mailto:scott.mccomb@nrc-cnrc.gc.ca">Dr. Scott McComb, National Research Council</a></p>
     </div>
   </header>
@@ -284,7 +284,7 @@
 
     <section class="panel recipe" id="recipe" aria-labelledby="recipeTitle">
       <header class="panel-head">
-        <h2 id="recipeTitle">Build your antibody</h2>
+        <h2 id="recipeTitle">Build your molecule</h2>
         <a class="mobile-only jump-link" href="#bench">Bench ↑</a>
       </header>
       <div class="recipe-body">
@@ -292,14 +292,21 @@
           <div class="field">
             <label for="archSelect">Format</label>
             <select id="archSelect">
-              <option value="tandem">Linear tandem VHH chain</option>
-              <option value="fc_nterm">(VHH–Fc)₂ homodimer</option>
-              <option value="fc_split">VHH-A / VHH-B Fc dimer</option>
-              <option value="fc_tandem">(VHH–VHH–Fc)₂ homodimer</option>
-              <option value="fc_triple">(VHH–VHH–VHH–Fc)₂ homodimer</option>
-              <option value="fc_dual">(VHH–Fc–VHH)₂ homodimer</option>
+              <option value="tandem">Linear tandem chain</option>
+              <option value="single">Single soluble binder</option>
+              <option value="car">CAR · single binder</option>
+              <option value="car2">CAR · tandem binders</option>
+              <option value="fc_nterm">(Arm–Fc)₂ homodimer</option>
+              <option value="fab">Fab · VH–CH1 + VL–CL</option>
+              <option value="igg">IgG · two identical Fabs</option>
+              <option value="fc_split">Fc heterodimer · 1 + 1</option>
+              <option value="fc21">Fc heterodimer · 2 + 1</option>
+              <option value="fc_tandem">(Arm–Arm–Fc)₂ homodimer</option>
+              <option value="fc_triple">(Arm–Arm–Arm–Fc)₂ homodimer</option>
+              <option value="fc_dual">(Arm–Fc–Arm)₂ homodimer</option>
             </select>
-            <p class="item-note" id="formatNote" hidden></p>
+            <div id="binderTypes" style="display:grid;gap:8px;margin-top:10px"></div>
+<p class="item-note" id="formatNote" hidden></p>
           </div>
           <div class="field">
             <label for="mobilitySelect">Target environment</label>
@@ -312,7 +319,7 @@
           </div>
           <label class="check-row"><input type="checkbox" id="allowRotation"> Allow rotation</label>
           <div class="setup-actions">
-            <button type="button" class="primary" id="addVhhBtn">+ Add VHH</button>
+            <button type="button" class="primary" id="addVhhBtn">+ Add arm</button>
             <button type="button" id="detachAllBtn">Detach all</button>
           </div>
         </div>
@@ -343,12 +350,39 @@
         </details>
 
         <details class="disclosure" open>
-          <summary>Linkers <span class="count" id="linkerCountLbl"></span></summary>
-          <div class="items" id="linkersContainer"></div>
+          <summary>Spacers &amp; linkers <span class="count" id="linkerCountLbl"></span></summary>
+          <div id="carTools" hidden>
+  <div class="item-box" style="margin:8px">
+    <label for="carPreset"><strong>CAR spacer · C → Cell 2</strong></label>
+    <select id="carPreset">
+      <option value="cd8">CD8α hinge · 45 aa</option>
+      <option value="cd28">CD28 hinge · 39 aa</option>
+      <option value="igg1">IgG1 hinge · 15 aa</option>
+      <option value="igg4">IgG4 hinge · 12 aa</option>
+      <option value="g4s">G₄S repeats</option>
+      <option value="custom">Custom · slack spring</option>
+    </select>
+    <div class="field" id="repeatField" hidden>
+      <label for="repeats">G₄S repeats <output id="repeatOut">3</output></label>
+      <input type="range" id="repeats" min="1" max="12" value="3">
+    </div>
+    <div class="field" id="reachField" hidden>
+      <label for="spacer">Slack reach <output id="spanOut">6 nm</output></label>
+      <input type="range" id="spacer" min="1" max="18" step=".5" value="6">
+    </div>
+    <div id="carSize" class="item-note"></div>
+    <strong id="carLive" style="font-size:13px;font-variant-numeric:tabular-nums"></strong>
+    <div class="item-note" id="carNote"></div>
+    <details><summary>How the estimate works</summary>
+    <p class="item-note">The striped anchor slides on Cell 2. Span runs from the last binder’s C port to that anchor. Contour is a stretched length, not a resting height. CD8α and CD28 use representative sequences at 0.35 nm/residue. IgG uses the existing hinge-only presets, without Fc.</p>
+    <p class="item-note">The worm-like chain model uses assumed persistence lengths of 0.4 nm for G₄S, 1.6 nm for CD8α, CD28 and IgG1, and 1.8 nm for IgG4. Hinges add 6.5 pN × span/contour. Forces are illustrative, especially near full extension. The simulation caps spacer tension at 200 pN. No compression, glycan, dimerization or signaling model for this spacer.</p></details>
+  </div>
+</div>
+<div class="items" id="linkersContainer"></div>
         </details>
 
         <details class="disclosure">
-          <summary>VHH affinities <span class="count" id="vhhCountLbl"></span></summary>
+          <summary>Binder affinities <span class="count" id="vhhCountLbl"></span></summary>
           <div class="items" id="vhhsContainer"></div>
         </details>
 
@@ -356,16 +390,17 @@
           <summary>Bench guide</summary>
           <div class="details-body item-note">
             <p>Free model adds random motion to free domains and mobile antigens. Matching arms dock automatically on close encounters. Starting it pins the current gap. Move the slider to hold a new gap or enable floating to let the membranes respond. Stop returns to manual play. Motion and capture rates are illustrative.</p>
-            <p>Solid pieces are VHHs. Drag an arm toward a matching socket to dock its CDR loops. Drag a target or the Fc core to move it. Pull a bound arm away to detach it.</p>
+            <p>Each letter marks one binding site. VH and VL move as one rigid pair. A curved strand joins the two domains in an scFv. Fv shows a noncovalent pair with the VH ports marked. Blue VL sits beside VH. Reversing scFv order swaps the outer ports. The pair’s internal geometry is fixed and its internal linker contributes no separate force. Drag an arm toward a matching socket to dock its CDR loops. Drag a target or the Fc core to move it. Pull a bound arm away to detach it.</p>
             <p>To match without dragging, pick a letter below the bench and tap the same letter on the bench. With the bench focused, Space cycles through pieces, the arrow keys move the selected piece, Enter tries a match, and Esc clears the selection.</p>
             <div class="legend" aria-label="Linker tension colors"><span>Slack ≤10 pN</span><span>Strained 10–40 pN</span><span>High tension &gt;40 pN</span><span>Net compression</span></div>
             <label class="check-row"><input type="checkbox" id="showReadouts"> Show linker lengths and forces</label>
-            <p>With rotation on, linker pull and steric contact can turn VHHs and Fc. A bound VHH can tilt up to 55° around its antigen contact. To nudge a selected domain, focus the bench and press [ or ].</p>
+            <p>With rotation on, linker pull and steric contact can turn binders and Fc. A bound binder can tilt up to 55° around its antigen contact. To nudge a selected domain, focus the bench and press [ or ].</p>
             <div class="cdr-key" aria-label="Complementarity-determining region colors"><span>CDR1 · red</span><span>CDR2 · green</span><span>CDR3 · blue</span></div>
-            <p>The three colored loops form the antigen-binding end. The N and C dots mark schematic termini. Tandem linkers go from the upstream VHH’s C terminus to the next VHH’s N terminus. The ports show topology in 2D and their positions vary among real VHHs.</p>
+            <p>The three colored loops form the antigen-binding end. The N and C dots mark schematic termini. Tandem linkers go from the upstream binder’s C terminus to the next binder’s N terminus. The ports show topology in 2D and their positions vary among real VHHs.</p>
             <p>VHH bodies are drawn at about 2.5 × 4 nm. Linker span is measured from port to port. Contour length (L₀) is the fully extended length. Custom coils use 0.36 nm per amino acid.</p>
             <p>A minimum span adds a soft push below the chosen gap. A linker glycan adds a separate crowding push when the gap falls below its model diameter. Both oppose linker tension. Touching linked domains also repel.</p>
-            <p>Homodimers have two identical heavy chains. Copies of each VHH share an affinity, and copies of a linker share its settings. Either arm can dock an available antigen of the same letter.</p>
+            <p>Fab pairs VH–CH1 with VL–CL. The four domains rotate together as one rigid arm with one binding site. The dots mark heavy-chain ports. Fab-to-Fc links start with an IgG1 hinge. A heterodimer has gold and green Fc halves. Pairing is assumed, with no prediction of chain assembly or mispairing.</p>
+            <p>Homodimers have two identical heavy chains. Copies of each binder share an affinity, and copies of a linker share its settings. Either arm can dock an available antigen of the same letter.</p>
             <p>Membrane modes show a 1D view of lateral antigen movement. A cell bridge forms when the antibody holds at least one target on each opposing membrane.</p>
             <p>Cell loads sum the forces transmitted by bound arms. In floating mode, the membranes move symmetrically around the centreline. A short-range surface spring pushes back below 12 nm, and the bench limits the gap to 10–20 nm. These are model settings for the flat membranes.</p>
             <p>Push rates and glycan sizes are illustrative. The glycan does not change the backbone length or affinity. The rupture and avidity readouts use net tension.</p>
@@ -447,6 +482,8 @@ const MAX_GAP_STEP = .035;
 const GAP_FORCE_TOLERANCE = .35;
 const ARCHITECTURES = {
   fc_nterm: { beforeFc: [0], afterFc: [] },
+  igg: {beforeFc:[0],afterFc:[]},
+  fc21: {beforeFc:[0],afterFc:[],extra:true},
   fc_split: { beforeFc: [0], afterFc: [], splitN: true },
   fc_tandem: { beforeFc: [0, 1], afterFc: [] },
   fc_triple: { beforeFc: [0, 1, 2], afterFc: [] },
@@ -463,6 +500,7 @@ const state = {
   started: false,
   mobility: "membrane_two",
   freeModel: false,
+  sampleForces: true, nextSample: 0,
   tandemCount: 2,
   extendedDual: false,
   gapNm: DEFAULT_CELL_GAP,
@@ -552,14 +590,20 @@ function clampPiece(piece, x = piece.x, y = piece.y) {
     piece.y = Math.max(upper, Math.min(lower, y));
     return;
   }
-  // Leave room inside the bench for a VHH to dock against a free target.
-  const dockMargin = DOCK_OFFSET + VHH_RY + 9;
+  // Leave room inside the bench for a binder to dock against a free target.
+  const dockMargin = TARGET_RY + 2 + 2*(piece.armRadius||VHH_RY) + 9;
   const upper = piece.armTip === 1 ? dockMargin : vertical;
   const lower = piece.armTip === -1 ? dockMargin : vertical;
   piece.y = Math.max(upper, Math.min(view.height - lower, y));
 }
 
+const isCar=()=>state.arch.startsWith("car");
+const types={};
+const typeKey=site=>state.arch+":"+site;
+const binderName=site=>types[typeKey(site)] || (["fab","igg","fc_split"].includes(state.arch) || (state.arch==="fc21" && site===0) ? "Fab" : state.arch==="fc21" ? "scFv" : null) || (isCar() || state.arch==="single" ? "scFv" : "VHH");
 function assignmentForSite(site, count) {
+  if(isCar()) return "top";
+  if(state.arch==="igg" && !state.cellAssignments[site])return "top";
   return state.cellAssignments[site] ?? (count === 1 ? "both" : site === 0 ? "top" : "bottom");
 }
 
@@ -601,9 +645,10 @@ function rebuildTargets() {
       const target = {
         id: state.targets.length, site: arm.site, letter: arm.letter, color: arm.color,
         label: `Target ${arm.letter}${state.mobility === "membrane_two" ? side === "top" ? " on Cell 1" : " on Cell 2" : ""}`,
-        rx: TARGET_RX, ry: TARGET_RY, armTip: tip, membrane, vx: 0, vy: 0
+        armRadius:arm.ry, rx: TARGET_RX, ry: TARGET_RY, armTip: tip, membrane, vx: 0, vy: 0
       };
-      clampPiece(target, view.width / 2 + (index - (arms.length - 1) / 2) * spacing, y);
+      const laneShift=side==="bottom" && state.fcNode && arms.length===1 && state.vhhs.some(a=>a.kind==="Fab") ? -94 : 0;
+      clampPiece(target, view.width / 2 + laneShift + (index - (arms.length - 1) / 2) * spacing, y);
       state.targets.push(target);
     }
   }
@@ -619,7 +664,7 @@ function renderMembraneControls() {
   }
   const container = get("cellAssignments");
   container.replaceChildren();
-  if (!two) return;
+  if (!two || isCar()) return;
   const sites = [...new Set(state.vhhs.map(arm => arm.site))];
   for (const site of sites) {
     const field = document.createElement("div");
@@ -669,6 +714,7 @@ get("freeModel").addEventListener("click", event => {
   state.approach = null;
   setSelection(null);
   state.freeModel = !state.freeModel;
+  state.nextSample=0;
   const button = event.currentTarget;
   button.setAttribute("aria-pressed", state.freeModel);
   button.textContent = state.freeModel ? "Stop free model" : "Free model";
@@ -678,7 +724,7 @@ get("freeModel").addEventListener("click", event => {
     for (const arm of state.vhhs) arm.blockAutoDock = false;
     logStatus("Brownian motion on. Free arms can catch matching targets on contact.");
   } else {
-    logStatus("Back to manual play. Drag a target or pick an arm.");
+    logStatus("Manual play · half speed. Force readings refresh every 0.25 s.");
   }
 });
 
@@ -729,6 +775,7 @@ function resizeCanvas() {
   if (width !== view.width || height !== view.height || scale !== view.scale || dpr !== view.dpr) {
     finishDrag();
     Object.assign(view, { width, height, scale, dpr });
+    if(isCar()) state.anchorX=Math.max(18,Math.min(width-18,state.anchorX+dx));
     canvas.width = Math.round(cssWidth * dpr);
     canvas.height = Math.round(cssHeight * dpr);
     ctx.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
@@ -756,7 +803,16 @@ function getLinkerPreset({ settings }) {
   return { ...preset, aa: settings.customAa, L0: settings.customAa * CONTOUR_NM_PER_AA };
 }
 
+function heavySide(arm){return arm.chain===0?1:-1}
 function vhhPort(arm, terminus) {
+  if(arm.kind==="Fab"){
+    const n=terminus==="N";
+    return offsetFrom(arm,heavySide(arm)*(n?30:18),arm.tip*(n?45:-56));
+  }
+  if(arm.kind && arm.kind!=="VHH" && !arm.half){
+    const n=terminus==="N";
+    return offsetFrom(arm,(arm.kind==="reverse"?-1:1)*(n?-30:arm.kind==="Fv"?-18:18),arm.tip*(n?17:-28));
+  }
   const flip = -arm.tip;
   const mirror = arm.chain === 1 ? -1 : 1;
   const isN = terminus === "N";
@@ -823,13 +879,13 @@ function antigenLetter(site) {
 
 function addArm(site, chain, { x, y, tip }, affinities) {
   const letter = antigenLetter(site);
-  const name = `VHH-${letter}`;
+  const kind=binderName(site), name=(kind==="reverse"?"scFv":kind)+"-"+letter;
   const affinity = affinities.get(site) ?? { kd: site === 0 ? 1.5 : site === 1 ? 8 : 15 };
   affinities.set(site, affinity);
   const arm = {
     id: state.vhhs.length, site, chain, letter, name, color: VHH_COLORS[site],
     label: chain === null ? name : `${name}, chain ${chain + 1}`,
-    affinity, x, y, tip, vx: 0, vy: 0, angle: 0, omega: 0, rx: VHH_RX, ry: VHH_RY, boundTo: null, blockAutoDock: false, autoDockAfter: 0
+    affinity, x, y, tip, vx: 0, vy: 0, angle: 0, omega: 0, kind, rx: kind==="VHH"?VHH_RX:38, ry: kind==="Fab"?60:VHH_RY, boundTo: null, blockAutoDock: false, autoDockAfter: 0
   };
   clampPiece(arm);
   state.vhhs.push(arm);
@@ -837,8 +893,8 @@ function addArm(site, chain, { x, y, tip }, affinities) {
 }
 
 function addLinker(from, to, { label, chain = null, fcTerm = null }, settings) {
-  const shared = settings.get(label) ?? { preset: "g4s3", customAa: 25, minSpan: 0, glycan: "none" };
-  settings.set(label, shared);
+  const shared = settings.get(label.replace(/VHH|scFv|Fv/g,"Arm")) ?? { preset: fcTerm==="N" && to.kind==="Fab"?"igg1":"g4s3", customAa: 25, minSpan: 0, glycan: "none" };
+  settings.set(label.replace(/VHH|scFv|Fv/g,"Arm"), shared);
   state.linkers.push({
     id: state.linkers.length, label, chain, fcTerm, settings: shared,
     fromType: from ? "vhh" : "fc", fromIdx: from?.id, toIdx: to.id
@@ -850,9 +906,9 @@ function addTandem(from, to, settings) {
 }
 
 function buildLinear(affinities, settings) {
-  const count = state.tandemCount;
+  const count = state.arch==="tandem"?state.tandemCount:state.arch==="car2"?2:1;
   for (let site = 0; site < count; site++) {
-    const span = Math.min(86, (view.width - 68) / (count - 1));
+    const span = Math.min(86, (view.width - 68) / Math.max(1,count - 1));
     const offset = site - (count - 1) / 2;
     const tip = state.mobility === "membrane_two" && assignmentForSite(site, count) === "bottom" ? 1 : -1;
     const arm = addArm(site, null, {
@@ -868,6 +924,10 @@ function buildFcDimer(architecture, affinities, settings) {
   const before = architecture.beforeFc;
   const after = state.arch === "fc_dual" && state.extendedDual ? [...architecture.afterFc, 2] : architecture.afterFc;
   state.fcNode = { x: cx, y: cy + (!after.length && !hasMembranes() ? 29 : 0), vx: 0, vy: 0, angle: 0, omega: 0, w: FC_WIDTH, h: FC_HEIGHT };
+  const raisedArms=!after.length && before.length===1 && !architecture.extra &&
+    (binderName(0)==="Fab" || (architecture.splitN && binderName(1)==="Fab"));
+  if(raisedArms)state.fcNode.y=cy+39;
+  if(architecture.extra)state.fcNode.y=cy+18;
   clampPiece(state.fcNode);
   const arms = [...before, ...after].map(site => [0, 1].map(chain => {
     const side = chain === 0 ? -1 : 1;
@@ -882,7 +942,13 @@ function buildFcDimer(architecture, affinities, settings) {
       ? (twoMembranes ? (facingBottom ? [36, 36, 8][site] : [-62, -44, -29][site]) : [-118, -87, -50][site])
       : before.length === 2 ? (site === 0 ? -78 : facingBottom ? 16 : -50)
       : atN ? -79 : site === 2 ? 107 : 81;
-    return addArm(specificity, chain, { x: cx + side * spread, y: cy + offset, tip }, affinities);
+    const fab=binderName(specificity)==="Fab" && atN && site===before.at(-1);
+    const arm=addArm(specificity, chain, { x: cx + side * (fab?(architecture.extra?95:104):spread), y: cy + (fab?-107:offset+(raisedArms?49:0)), tip }, affinities);
+    if(fab && tip<0){
+      arm.angle=side*.55;
+      clampPiece(arm);
+    }
+    return arm;
   }));
 
   for (let chain = 0; chain < 2; chain++) {
@@ -893,6 +959,10 @@ function buildFcDimer(architecture, affinities, settings) {
     for (let index = 1; index < before.length; index++) {
       addTandem(arms[before[index - 1]][chain], arms[before[index]][chain], settings);
     }
+    if(architecture.extra && chain===1){
+      const tail=addArm(1,chain,{x:cx+109,y:cy+78,tip:1},affinities);
+      addLinker(null,tail,{label:`Fc C → ${tail.name} N`,chain,fcTerm:"C"},settings);
+    }
     if (!after.length) continue;
     const cArm = arms[after[0]][chain];
     addLinker(null, cArm, { label: `Fc C → ${cArm.name} N`, chain, fcTerm: "C" }, settings);
@@ -901,6 +971,8 @@ function buildFcDimer(architecture, affinities, settings) {
 }
 
 function rebuildConstruct() {
+  state.nextSample=0;
+  state.sampleForces=true;
   finishDrag();
   state.started = state.allowRotation || state.freeModel;
   state.selection = null;
@@ -908,9 +980,12 @@ function rebuildConstruct() {
   state.celebration = null;
   state.allBoundSince = null;
   state.bridged = false;
+  get("carTools").hidden=!isCar();
+  get("mobilitySelect").disabled=isCar();
+  if(isCar()) state.mobility=get("mobilitySelect").value="membrane_two";
   const sameArchitecture = state.arch === state.builtArch;
   const affinities = new Map(sameArchitecture ? state.vhhs.map(arm => [arm.site, arm.affinity]) : []);
-  const linkSettings = new Map(sameArchitecture ? state.linkers.map(linker => [linker.label, linker.settings]) : []);
+  const linkSettings = new Map(sameArchitecture ? state.linkers.map(linker => [linker.label.replace(/VHH|scFv|Fv/g,"Arm"), linker.settings]) : []);
   state.builtArch = state.arch;
   state.vhhs = [];
   state.linkers = [];
@@ -919,25 +994,45 @@ function rebuildConstruct() {
   const architecture = ARCHITECTURES[state.arch];
   if (architecture) buildFcDimer(architecture, affinities, linkSettings);
   else buildLinear(affinities, linkSettings);
+  state.anchorX=view.width/2;
   rebuildTargets();
   rebuildPackingPairs();
+  const fields=get("binderTypes");
+  fields.hidden=false;
+  fields.replaceChildren();
+  for(const site of new Set(state.vhhs.map(a=>a.site))){
+    const field=document.createElement("div");
+    field.className="field";
+    field.innerHTML=`<label for="kind${site}">Binder ${antigenLetter(site)}</label><select id="kind${site}"><option>VHH</option><option value="scFv">scFv · VH → VL</option><option value="reverse">scFv · VL → VH</option><option value="Fv">Fv · VH + VL</option><option value="Fab">Fab · VH–CH1 + VL–CL</option></select>`;
+    const select=field.querySelector("select");
+    select.value=binderName(site);
+    if(["fab","igg"].includes(state.arch))continue;
+    select.onchange=()=>{types[typeKey(site)]=select.value;rebuildConstruct()};
+    fields.append(field);
+  }
 
   get("fcCard").hidden = !architecture;
-  writeText(get("fcDimerType"), architecture?.splitN ? "Two specificities" : "Homodimer");
-  const canAdd = state.arch === "fc_dual" ? !state.extendedDual : !architecture && state.tandemCount < 6;
+  writeText(get("fcDimerType"), architecture?.splitN || architecture?.extra ? "Heterodimer" : "Homodimer");
+  const canAdd = state.arch === "fc_dual" ? !state.extendedDual : state.arch==="tandem" && state.tandemCount < 6;
   const addBtn = get("addVhhBtn");
+  addBtn.hidden=!architecture && state.arch!=="tandem";
   addBtn.disabled = !canAdd;
-  addBtn.textContent = canAdd ? (architecture ? "+ Add VHH pair" : "+ Add VHH")
+  addBtn.textContent = canAdd ? (architecture ? "+ Add arm pair" : "+ Add arm")
     : state.vhhs.length === 6 && state.arch !== "fc_triple" ? "Max 6 arms" : `Fixed ${state.vhhs.length} arms`;
   const note = get("formatNote");
   note.hidden = !architecture;
   if (architecture) {
     const chain = [
-      ...architecture.beforeFc.map(site => `VHH-${antigenLetter(site)}`), "Fc",
-      ...architecture.afterFc.map(site => `VHH-${antigenLetter(site)}`),
-      ...(state.arch === "fc_dual" && state.extendedDual ? ["VHH-C"] : [])
+      ...architecture.beforeFc.map(site => `${state.vhhs.find(a=>a.site===site).name}`), "Fc",
+      ...architecture.afterFc.map(site => `${state.vhhs.find(a=>a.site===site).name}`),
+      ...(state.arch === "fc_dual" && state.extendedDual ? ["Binder C"] : [])
     ];
-    writeText(note, architecture.splitN ? "Two chains · VHH-A–Fc and VHH-B–Fc" : `Two identical chains · ${chain.join("–")}`);
+    writeText(note, architecture.splitN ? "Two chains · A–Fc and B–Fc" : `Two identical chains · ${chain.join("–")}`);
+  }
+  if(["fab","igg","fc_split","fc21"].includes(state.arch)){
+    note.hidden=false;
+    const a=state.vhhs[0].name,b=state.vhhs.at(-1).name;
+    writeText(note,({fab:"One Fab · VH–CH1 paired with VL–CL",igg:"Two Fab-A arms · each CH1 connects to its Fc half through a hinge.",fc_split:`Left: ${a}–Fc · Right: ${b}–Fc`,fc21:`Left: ${a}–Fc · Right: ${a}–Fc–${b}. Both A arms share one affinity.`})[state.arch]);
   }
   renderControls();
   renderMembraneControls();
@@ -1100,7 +1195,7 @@ function renderControls() {
 
   const linkerContainer = get("linkersContainer");
   linkerContainer.replaceChildren();
-  writeText(get("linkerCountLbl"), `${state.linkers.length}`);
+  writeText(get("linkerCountLbl"), `${state.linkers.length + Number(isCar())}`);
   const groups = new Map();
   for (const linker of state.linkers) {
     if (!groups.has(linker.settings)) groups.set(linker.settings, []);
@@ -1123,7 +1218,7 @@ function renderControls() {
     chip.type = "button";
     chip.className = "arm-chip";
     chip.style.setProperty("--piece", arm.color);
-    chip.innerHTML = `<span aria-hidden="true">${arm.letter}${arm.chain === null || state.arch === "fc_split" ? "" : ["₁", "₂"][arm.chain]}</span>`;
+    chip.innerHTML = `<span aria-hidden="true">${arm.letter}${state.vhhs.filter(a=>a.site===arm.site).length===1 ? "" : ["₁", "₂"][arm.chain]}</span>`;
     chip.addEventListener("click", () => {
       const isSelected = state.selection?.type === "vhh" && state.selection.piece === arm;
       if (isSelected) {
@@ -1142,7 +1237,7 @@ function renderControls() {
     box.className = "item-box";
     box.innerHTML = `
       <div class="item-row">
-        <label class="badge" style="--piece:${arm.color}" for="affinity-${arm.id}">${arm.name}${arm.chain === null || state.arch === "fc_split" ? "" : " ×2"}</label>
+        <label class="badge" style="--piece:${arm.color}" for="affinity-${arm.id}">${arm.name}${state.vhhs.filter(a=>a.site===arm.site).length===1 ? "" : " ×2"}</label>
         <output for="affinity-${arm.id}" aria-live="off"></output>
       </div>
       <input type="range" id="affinity-${arm.id}" min="0" max="100" aria-label="${arm.name} affinity">
@@ -1198,11 +1293,11 @@ get("addVhhBtn").addEventListener("click", () => {
   if (state.arch === "fc_dual" && !state.extendedDual) {
     state.extendedDual = true;
     rebuildConstruct();
-    logStatus("Added VHH-C to both heavy chains.");
+    logStatus("Added Binder C to both heavy chains.");
   } else if (state.arch === "tandem" && state.tandemCount < 6) {
     state.tandemCount++;
     rebuildConstruct();
-    logStatus(`Added VHH-${antigenLetter(state.tandemCount - 1)}.`);
+    logStatus(`Added binder ${antigenLetter(state.tandemCount - 1)}.`);
   }
 });
 
@@ -1251,7 +1346,7 @@ function setSelection(selection) {
   if (!selection) return;
   const { type, piece } = selection;
   if (type === "vhh") {
-    logStatus(piece.boundTo === null ? `VHH-${piece.letter} picked. Tap target ${piece.letter} to match.` : `VHH-${piece.letter} is bound. Drag the arm to unhook it.`);
+    logStatus(piece.boundTo === null ? `${piece.name} picked. Tap target ${piece.letter} to match.` : `${piece.name} is bound. Drag the arm to unhook it.`);
   } else {
     logStatus(`${piece.label ?? "Fc core"} picked. Drag it or use the arrow keys to move it.`);
   }
@@ -1264,7 +1359,7 @@ function releaseArm(arm) {
 }
 
 function dockY(target) {
-  return target.y - target.armTip * DOCK_OFFSET;
+  return target.y - target.armTip * (TARGET_RY+2+target.armRadius);
 }
 
 function dockPivot(target) {
@@ -1274,7 +1369,7 @@ function dockPivot(target) {
 function snapToTarget(arm, target) {
   arm.tip = target.armTip;
   const pivot = dockPivot(target);
-  const center = rotated(0, -target.armTip * VHH_RY, arm.angle);
+  const center = rotated(0, -target.armTip * arm.ry, arm.angle);
   arm.x = pivot.x + center.x;
   arm.y = pivot.y + center.y;
 }
@@ -1424,7 +1519,7 @@ function movePiece(item, x, y) {
     const target = state.targets[piece.boundTo];
     if (Math.hypot(x - piece.x, y - piece.y) <= 45) return;
     releaseArm(piece);
-    logStatus(`Pulled VHH-${piece.letter} off target ${target.letter}.`);
+    logStatus(`Pulled ${piece.name} off target ${target.letter}.`);
   } else if (type === "vhh" && state.drag === item) {
     const { target, distance } = nearestTarget(piece, x, y, true);
     if (distance <= 32) {
@@ -1538,12 +1633,14 @@ function updateHud(peakTension, peakCompression) {
   const allBound = boundCount === state.vhhs.length && boundCount > 0;
   writeText(statBound, `${boundCount} / ${state.vhhs.length}`);
   statBound.style.color = allBound ? "var(--success)" : "";
+  if(state.sampleForces){
   writeText(statTension, formatForce(peakTension));
   writeText(statCompression, formatForce(peakCompression));
   statTension.dataset.level = tensionLevel(peakTension);
   const strainPenalty = Math.max(0.05, Math.exp(-peakTension / 25));
   const avidity = boundCount < 2 ? 1 : Math.pow(12, boundCount - 1) * strainPenalty;
   writeText(statAvidity, avidity >= 1000 ? `${(avidity / 1000).toFixed(1)}k×` : `${avidity.toFixed(1)}×`);
+  }
   updatePalette();
   updateBridge();
 
@@ -1561,7 +1658,7 @@ function updateHud(peakTension, peakCompression) {
 
 function updateBridge() {
   if (state.mobility !== "membrane_two") return;
-  const occupiedSides = new Set();
+  const occupiedSides = new Set(isCar()?["bottom"]:[]);
   for (const arm of state.vhhs) {
     if (arm.boundTo !== null) occupiedSides.add(state.targets[arm.boundTo].membrane);
   }
@@ -1569,7 +1666,7 @@ function updateBridge() {
   const badge = get("bridgeState");
   writeText(badge, bridged ? "Cells bridged" : "Cells unbridged");
   badge.dataset.bridged = bridged;
-  if (bridged && !state.bridged) logStatus("Cell bridge! This antibody is holding both membranes.", "win");
+  if (bridged && !state.bridged) logStatus("Cell bridge! The construct is holding both membranes.", "win");
   state.bridged = bridged;
 }
 
@@ -1646,11 +1743,11 @@ function directedLoad(force, positive, negative) {
 
 function updateMembraneForces({ top, bottom }, advance) {
   if (!hasMembranes()) return;
-  writeText(get("cell1Load"), directedLoad(top.fy, "inward", "outward"));
-  writeText(get("cell1Shear"), directedLoad(top.fx, "right", "left"));
+  if(state.sampleForces || !advance) writeText(get("cell1Load"), directedLoad(top.fy, "inward", "outward"));
+  if(state.sampleForces || !advance) writeText(get("cell1Shear"), directedLoad(top.fx, "right", "left"));
   if (state.mobility !== "membrane_two") return;
-  writeText(get("cell2Load"), directedLoad(-bottom.fy, "inward", "outward"));
-  writeText(get("cell2Shear"), directedLoad(bottom.fx, "right", "left"));
+  if(state.sampleForces || !advance) writeText(get("cell2Load"), directedLoad(-bottom.fy, "inward", "outward"));
+  if(state.sampleForces || !advance) writeText(get("cell2Shear"), directedLoad(bottom.fx, "right", "left"));
 
   const bridged = top.bonds > 0 && bottom.bonds > 0;
   // With a fixed midplane, the upper and lower rails each move half of a gap change.
@@ -1658,12 +1755,12 @@ function updateMembraneForces({ top, bottom }, advance) {
   const gapLoad = bridged ? (bottom.fy - top.fy) / 2 : 0;
   const surfacePush = SURFACE_PUSH_RATE * Math.max(0, SURFACE_CLEARANCE_NM - state.gapNm);
   const net = gapLoad + surfacePush;
-  writeText(get("surfaceLoad"), formatForce(surfacePush));
-  writeText(get("gapLoad"), directedLoad(net, "opening", "closing"));
+  if(state.sampleForces || !advance) writeText(get("surfaceLoad"), formatForce(surfacePush));
+  if(state.sampleForces || !advance) writeText(get("gapLoad"), directedLoad(net, "opening", "closing"));
 
-  writeText(get("topForce"), get("cell1Load").textContent);
-  writeText(get("bottomForce"), get("cell2Load").textContent);
-  writeText(get("netForce"), get("gapLoad").textContent);
+  if(state.sampleForces || !advance) writeText(get("topForce"), get("cell1Load").textContent);
+  if(state.sampleForces || !advance) writeText(get("bottomForce"), get("cell2Load").textContent);
+  if(state.sampleForces || !advance) writeText(get("netForce"), get("gapLoad").textContent);
   if (state.floatGap) {
     get("cellGap").value = state.gapNm;
     writeText(get("cellGapValue"), state.gapNm.toFixed(1) + " nm");
@@ -1695,9 +1792,41 @@ function checkRupture(arm, tension, ux, uy) {
 }
 
 // Physics integration step
+function carProfile(){
+  const key=get("carPreset").value;
+  if(key==="custom")return {slack:+get("spacer").value};
+  if(key==="g4s"){
+    const aa=5*Number(get("repeats").value);
+    return {aa,L0:.35*aa,Lp:.4,type:"coil"};
+  }
+  if(key==="cd8" || key==="cd28"){
+    const aa=key==="cd8"?45:39;
+    return {aa,L0:.35*aa,Lp:1.6,type:"hinge"};
+  }
+  return LINKER_PRESETS[key];
+}
+function syncCar(){
+  const key=get("carPreset").value,profile=carProfile();
+  get("repeatField").hidden=key!=="g4s";
+  get("reachField").hidden=key!=="custom";
+  writeText(get("repeatOut"),get("repeats").value+"×");
+  writeText(get("spanOut"),get("spacer").value+" nm");
+  writeText(get("carSize"),profile.slack?"Slack spring · 6 pN/nm beyond reach":profile.aa+" aa · "+profile.L0.toFixed(2)+" nm contour");
+}
+for(const id of ["carPreset","spacer","repeats"])get(id).oninput=()=>{syncCar();state.started=true};
+syncCar();
+function tether(){
+  const arm=state.vhhs.at(-1),p=vhhPort(arm,"C"),x=state.anchorX,y=membraneY("bottom");
+  const d=Math.hypot(x-p.x,y-p.y)||.001;
+  const profile=carProfile(),span=d/PX_PER_NM;
+  const force=Math.min(200,profile.slack?6*Math.max(0,span-profile.slack):computeLinkerTension(span,profile));
+  return {arm,p,x,y,force,ux:(x-p.x)/d,uy:(y-p.y)/d};
+}
 function stepPhysics() {
   state.time += 0.04;
-  advanceApproach();
+  const now = performance.now();
+  state.sampleForces = state.freeModel || now >= state.nextSample;
+  if (state.sampleForces) state.nextSample = now + 249;
   let peakTension = 0;
   let peakCompression = 0;
   const membranes = emptyMembraneLoads();
@@ -1721,7 +1850,10 @@ function stepPhysics() {
     linker.ux = ux;
     linker.uy = uy;
     linker.forces = forces;
-    linker.updateReadings(forces, spanNm);
+    if (state.sampleForces) {
+      linker.reading = {net:forces.net,spanNm};
+      linker.updateReadings(forces, spanNm);
+    }
     peakTension = Math.max(peakTension, forces.net);
     peakCompression = Math.max(peakCompression, -forces.net);
 
@@ -1758,6 +1890,14 @@ function stepPhysics() {
     return;
   }
 
+  if(isCar()){
+    const {arm,p,x,force,ux,uy}=tether();
+    const fx=force*ux,fy=force*uy;
+    addArmLoad(armLoads[arm.id],{ax:fx*.045,ay:fy*.045,fx,fy,tension:force,ux,uy},1,torqueAt(arm,p,fx,fy));
+    peakTension=Math.max(force,peakTension);
+    Object.assign(membranes.bottom,{fx:-fx,fy:-fy,bonds:1});
+    state.anchorX=Math.max(18,Math.min(view.width-18,x-fx*.12+(state.freeModel?brownianStep(.65):0)));
+  }
   if (state.allowRotation) applyUnlinkedContacts(armLoads, fcLoad);
   state.vhhs.forEach((arm, index) => applyArmLoad(arm, armLoads[index], membranes));
 
@@ -2014,7 +2154,8 @@ function drawGlycan(linker, geometry) {
 }
 
 function drawLinkerReading(linker, { start, end, spanNm }) {
-  const force = linker.forces?.net ?? 0;
+  const force = linker.reading?.net ?? 0;
+  spanNm = linker.reading?.spanNm ?? spanNm;
   const direction = force < -.05 ? "push" : "pull";
   const message = `${spanNm.toFixed(1)} nm · ${formatForce(Math.abs(force))} ${direction}`;
   ctx.save();
@@ -2046,8 +2187,9 @@ function drawFc() {
   if (state.selection?.piece === fc) pill(-halfW - 4, -halfH - 3, fc.w + 8, fc.h + 6, 14, "#f2d9a7", "#a16b37");
   for (const side of [-1, 1]) {
     const x = offset * side;
-    pill(x - 22, -halfH, 44, halfH - 5, 19, "#f4d391", "#765137");
-    pill(x - 18, 0, 36, halfH, 15, "#dfae79", "#765137");
+    const alternate=side===1 && ["fc_split","fc21"].includes(state.arch);
+    pill(x - 22, -halfH, 44, halfH - 5, 19, alternate?"#bddecd":"#f4d391", "#765137");
+    pill(x - 18, 0, 36, halfH, 15, alternate?"#87c3ad":"#dfae79", "#765137");
     ctx.font = "800 11px system-ui";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
@@ -2070,9 +2212,9 @@ function drawFc() {
   ctx.restore();
 }
 
-function drawCdrLoops(tip) {
+function drawCdrLoops(tip, mirror=false) {
   ctx.save();
-  ctx.scale(1, -tip);
+  ctx.scale(mirror?-1:1, -tip);
   const loops = [
     { left: -15, right: -7, height: -34 },
     { left: -7, right: 2, height: -41 },
@@ -2109,6 +2251,48 @@ function drawPort(arm, label) {
 }
 
 function drawArm(arm) {
+  if(arm.kind==="Fab" && !arm.half){
+    ctx.save();ctx.translate(arm.x,arm.y);ctx.rotate(arm.angle);
+    if(state.selection?.piece===arm || arm.boundTo!==null){
+      ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(-40,-63,80,126,22);ctx.strokeStyle=arm.boundTo===null?"#984c2b":"#3c7658";ctx.stroke();
+    }
+    for(const side of [-1,1]){
+      const h=side===heavySide(arm),x=side*18,y=-arm.tip*30;
+      pill(x-17,y-28,34,56,16,h?"#f7d494":"#c2dedc","#594538");
+      ctx.save();ctx.translate(x,y);ctx.rotate(-arm.angle);
+      ctx.fillStyle=INK;ctx.font="bold 11px system-ui";ctx.textAlign="center";ctx.textBaseline="middle";
+      ctx.fillText(h?"CH1":"CL",0,0);ctx.restore();
+    }
+    pill(-6,-arm.tip*42-2,12,4,2,"#a86629");
+    ctx.restore();
+    for(const side of [-1,1]){
+      const h=side===heavySide(arm);
+      drawArm({...arm,...offsetFrom(arm,18*side,28*arm.tip),half:true,mirrorHair:side>0,rx:19,ry:32,letter:h?"VH":"VL",color:h?arm.color:"#c6e7ed"});
+    }
+    ctx.save();ctx.translate(arm.x,arm.y);pill(-9,-10,18,19,9,"#fff7df",INK);
+    ctx.fillStyle=INK;ctx.font="bold 12px system-ui";ctx.textAlign="center";ctx.fillText(arm.letter,0,4);ctx.restore();
+    drawPort(arm,"N");drawPort(arm,"C");return;
+  }
+  if(arm.kind!=="VHH" && !arm.half){
+    const rev=arm.kind==="reverse";
+    for(const side of [-1,1]){
+      const p=offsetFrom(arm,18*side,0);
+      const heavy=side<0;
+      drawArm({...arm,...p,half:true,rx:19,letter:heavy?"VH":"VL",color:heavy?arm.color:"#c6e7ed"});
+    }
+    ctx.save();ctx.translate(arm.x,arm.y);ctx.rotate(arm.angle);
+    if(arm.kind!=="Fv"){
+      if(rev)ctx.scale(-1,1);
+      ctx.beginPath();ctx.moveTo(-18,-28*arm.tip);
+      ctx.bezierCurveTo(14,-48*arm.tip,-12,14*arm.tip,6,18*arm.tip);
+      ctx.strokeStyle="#68426f";ctx.lineWidth=3;ctx.stroke();if(rev)ctx.scale(-1,1);
+    }
+    ctx.rotate(-arm.angle);
+    pill(-9,-10,18,19,9,"#fff7df",INK);
+    ctx.fillStyle=INK;ctx.font="bold 12px system-ui";ctx.textAlign="center";ctx.fillText(arm.letter,0,4);
+    ctx.restore();
+    drawPort(arm,"N");drawPort(arm,"C");return;
+  }
   const { x, y, rx, ry, color, letter } = arm;
   const selected = state.selection?.piece === arm || state.approach?.arm === arm;
   const bound = arm.boundTo !== null;
@@ -2140,7 +2324,7 @@ function drawArm(arm) {
   ctx.ellipse(arm.tip === -1 ? -9 : 9, -15, 4, 2.5, -.45, 0, 2 * Math.PI);
   ctx.fillStyle = "#ffffff82";
   ctx.fill();
-  drawCdrLoops(arm.tip);
+  drawCdrLoops(arm.tip, arm.mirrorHair ?? (arm.half && arm.letter==="VL"));
 
   ctx.fillStyle = INK;
   for (const eye of [-7, 7]) {
@@ -2166,7 +2350,7 @@ function drawArm(arm) {
   ctx.rotate(-arm.angle);
   ctx.fillText(letter, label.x, label.y);
   ctx.restore();
-  for (const terminus of ["N", "C"]) drawPort(arm, terminus);
+  if(!arm.half) for (const terminus of ["N", "C"]) drawPort(arm, terminus);
 }
 
 function drawCelebration() {
@@ -2232,6 +2416,20 @@ function draw() {
   ctx.clearRect(0, 0, view.width, view.height);
   if (hasMembranes()) drawMembranes();
   else drawHoofprints();
+  if(isCar()){
+    const {p,x,y,force}=tether();
+    const span=Math.hypot(x-p.x,y-p.y)/PX_PER_NM,profile=carProfile();
+    if(state.sampleForces){
+    writeText(get("carLive"),span.toFixed(2)+" nm span · "+formatForce(force)+(force>=200?" (cap)":" pull"));
+    writeText(get("carNote"),span>=profile.L0?"Beyond contour · force outside model range":force>=200?"Force capped · near full extension":"Illustrative spacer tension · not a measured force");
+    }
+    ctx.save();ctx.translate(x,y);
+    ctx.lineWidth=4;ctx.strokeStyle=linkerColor(force);
+    ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo((p.x-x)/2+(Math.min(16,Math.max(0,((profile.L0||profile.slack)-span)*3))),(p.y-y)/2,p.x-x,p.y-y);ctx.stroke();
+    pill(-8,-11,16,23,6,"#70c9af",INK);
+    for(let i=-5;i<10;i+=6)pill(-6,i,12,2,1,INK);
+    ctx.restore();
+  }
   state.targets.forEach(drawTarget);
   const diagrams = state.linkers.map(linker => [linker, linkerGeometry(linker)]);
   for (const [linker, geometry] of diagrams) drawLinker(linker, geometry);
@@ -2252,15 +2450,22 @@ window.addEventListener("resize", resizeCanvas);
 
 const timeStep = 1000 / 60;
 let previousTime = 0;
-let elapsed = 0;
+let elapsed = 0, physicsCredit = 0;
 function loop(now) {
   elapsed += previousTime ? Math.min(now - previousTime, timeStep * 5) : timeStep;
   previousTime = now;
   while (elapsed >= timeStep) {
-    stepPhysics();
+    // Keep tap-to-dock motion at full speed and retain a fixed physics step.
+    advanceApproach();
+    physicsCredit += state.freeModel ? 1 : .5;
+    if (physicsCredit >= 1) {
+      stepPhysics();
+      physicsCredit -= 1;
+    }
     elapsed -= timeStep;
   }
   draw();
+  state.sampleForces=false;
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
