@@ -1,0 +1,2268 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#faf3e6">
+<title>Pocket Antibody Lab</title>
+<style>
+  :root {
+    color-scheme: light;
+    --paper: #faf3e6;
+    --card: #fffaf0;
+    --stage: #f8efd9;
+    --ink: #30241e;
+    --muted: #67584e;
+    --border: #dbc8ae;
+    --accent: #9c361f;
+    --accent-soft: #f8e0d2;
+    --success: #276449;
+    --strain: #905604;
+    --danger: #a53634;
+    --fc: #e9ca94;
+    --compression: #744179;
+    --sans: ui-rounded, "Nunito", "Avenir Next", system-ui, sans-serif;
+    --serif: Georgia, serif;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.45 var(--sans); }
+  h1, h2, p { margin: 0; }
+  button, select, input { font: inherit; }
+  button, select, summary { cursor: pointer; }
+  button:focus-visible, select:focus-visible, summary:focus-visible, a:focus-visible, input:focus-visible, canvas:focus-visible {
+    outline: 3px solid #995d29; outline-offset: 3px;
+  }
+  button:disabled { cursor: default; opacity: .65; }
+  button, select {
+    min-height: 44px; border: 1px solid var(--border); border-radius: 10px;
+    color: var(--ink); background: #fffdf6;
+  }
+  button { padding: 7px 12px; font-weight: 750; }
+  select { padding: 7px 10px; width: 100%; }
+  button:hover:enabled, select:hover { border-color: #ad8b64; background: #fff5e5; }
+  .primary { background: var(--accent-soft); border-color: #d4a28d; color: #782d1b; }
+  .shell { max-width: 1352px; padding: 28px 32px 36px; margin: 0 auto; }
+  .masthead {
+    display: flex; align-items: center; gap: 17px; padding-bottom: 21px;
+    border-bottom: 1px solid var(--border); margin-bottom: 23px;
+  }
+  .brand-mark {
+    width: 58px; height: 58px; flex: 0 0 auto; position: relative; display: grid; place-items: center;
+    border: 1px solid #b85a3e; border-radius: 16px 18px 15px 19px; transform: rotate(-7deg);
+    background: #f1ac8c; box-shadow: 2px 3px 0 #9c361f;
+  }
+  .llama-ear, .llama-face, .llama-tuft, .llama-muzzle, .llama-scarf { position: absolute; display: block; }
+  .llama-ear { top: 5px; width: 9px; height: 23px; border: 1.5px solid #733321; border-radius: 55% 60% 45% 45%; background: #fff2ce; }
+  .llama-ear::after { content: ""; position: absolute; inset: 4px 2px; background: #e7aa9e; border-radius: 50%; }
+  .llama-ear.left { left: 15px; transform: rotate(-19deg); }
+  .llama-ear.right { right: 14px; transform: rotate(18deg); }
+  .llama-face { top: 19px; width: 34px; height: 30px; border: 1.5px solid #733321; border-radius: 48% 48% 42% 42%; background: #fff2ce; }
+  .llama-face::before { content: ""; position: absolute; width: 3px; height: 3px; background: #733321; border-radius: 50%; left: 8px; top: 10px; box-shadow: 13px 0 #733321; }
+  .llama-tuft { top: 17px; left: 22px; width: 14px; height: 7px; border-radius: 65% 50% 50% 20%; transform: rotate(-14deg); background: #fce1ae; border-top: 1px solid #733321; }
+  .llama-muzzle { left: 7px; bottom: 2px; width: 17px; height: 11px; border-radius: 48%; background: #f1ce9e; }
+  .llama-muzzle::before { content: ""; position: absolute; top: 3px; left: 7px; width: 4px; height: 3px; border-radius: 50%; background: #733321; }
+  .llama-scarf { width: 24px; height: 5px; bottom: 7px; right: 12px; border: 1px solid #33604d; border-radius: 4px; background: #8ac5a4; transform: rotate(8deg); }
+  .llama-scarf::after { content: ""; position: absolute; width: 8px; height: 5px; top: 2px; right: -4px; border-radius: 2px; background: #8ac5a4; border-right: 1px solid #33604d; transform: rotate(33deg); }
+  .masthead h1 { font: 700 clamp(30px, 4.5vw, 53px)/1.02 var(--serif); letter-spacing: -.055em; }
+  .masthead p { margin-top: 5px; color: var(--muted); font-size: 14px; }
+  .jump-link { color: var(--accent); font-weight: 800; text-underline-offset: 3px; }
+  .mobile-only { display: none; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(310px, 1fr); gap: 20px; align-items: start; }
+  .panel { min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 18px; box-shadow: 0 3px 0 #e9d9c0; }
+  .bench { overflow: hidden; }
+  .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 16px 18px 12px; }
+  .panel-head h2 { font: 700 26px/1.1 var(--serif); letter-spacing: -.035em; }
+  .panel-head p { color: var(--muted); font-size: 13px; margin-top: 4px; }
+  .reset-button { white-space: nowrap; font-size: 13px; }
+  .reset-glyph { color: var(--accent); font-size: 17px; vertical-align: -1px; margin-right: 3px; }
+  .stage {
+    margin: 0 12px; position: relative; isolation: isolate; overflow: hidden;
+    height: clamp(370px, 55vh, 540px); border-radius: 12px; border: 1px solid #e1cfac;
+    background-color: var(--stage); background-image: radial-gradient(#d9c6a3 1px, transparent 1px);
+    background-size: 16px 16px; background-position: center;
+  }
+  canvas { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+  canvas.is-dragging { cursor: grabbing; }
+  canvas:focus-visible { outline-offset: -4px; }
+  .stage-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-height: 54px; padding: 5px 16px; }
+  .stage-tools > span { font-size: 12px; font-weight: 800; color: var(--muted); }
+  .arm-palette { display: flex; gap: 3px; flex-wrap: wrap; align-items: center; }
+  .arm-chip { position: relative; min-width: 44px; padding: 3px; border: 1px solid transparent; background: transparent; }
+  .arm-chip:hover:enabled { border-color: var(--border); }
+  .arm-chip[aria-pressed="true"] { background: #fff0d8; border-color: #9f6027; }
+  .arm-chip span, .badge {
+    display: inline-grid; place-items: center; background: var(--piece); color: var(--ink);
+    border: 1px solid #795744; border-radius: 100px; font-weight: 800;
+  }
+  .arm-chip span { width: 29px; height: 29px; }
+  .arm-chip.is-bound::after {
+    content: "✓"; position: absolute; top: 1px; right: 1px; display: grid; place-items: center;
+    width: 17px; height: 17px; border-radius: 50%; background: var(--success); border: 1px solid var(--card);
+    font-size: 10px; color: white;
+  }
+  .stage-message {
+    display: flex; align-items: flex-start; gap: 8px; margin: 0 12px 12px; padding: 8px 11px; min-height: 42px;
+    background: #f5ecdb; border-radius: 9px; color: var(--muted); font-size: 13px;
+  }
+  .stage-message::before { content: "✦"; font-size: 14px; color: var(--accent); }
+  .stage-message.is-alert { color: #812d2c; background: #f9e3db; }
+  .stage-message.is-win { color: #27563f; background: #e4eed9; }
+  .stat-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: #fffcf4; border-top: 1px solid #e8dac2; }
+  .stat { padding: 10px 14px 12px; min-width: 0; }
+  .stat + .stat { border-left: 1px solid #e8dac2; }
+  .stat-label { color: var(--muted); font-size: 12px; font-weight: 750; }
+  .stat-value { font-size: clamp(16px, 2.3vw, 24px); font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -.04em; white-space: nowrap; }
+  #statTension[data-level="slack"] { color: var(--success); }
+  #statTension[data-level="strained"] { color: var(--strain); }
+  #statTension[data-level="high"] { color: var(--danger); }
+  #statCompression { color: var(--compression); }
+  .recipe { scroll-margin-top: 12px; }
+  .recipe .panel-head { padding-bottom: 14px; }
+  .recipe-body { padding: 0 14px 14px; }
+  .setup { display: grid; gap: 11px; padding: 12px; background: #f6ebd9; border: 1px solid #e7d5b9; border-radius: 12px; }
+  .field { display: grid; gap: 5px; min-width: 0; }
+  .field[hidden] { display: none; }
+  .field label { font-size: 13px; font-weight: 800; }
+  .setup-actions { display: flex; flex-wrap: wrap; gap: 7px; }
+  .setup-actions button { flex: 1 1 auto; font-size: 13px; }
+  .disclosure { border: 1px solid #e7d5b9; border-radius: 12px; margin-top: 9px; }
+  .disclosure summary { display: flex; min-height: 47px; align-items: center; gap: 8px; padding: 8px 11px; font-size: 14px; font-weight: 800; list-style: none; }
+  .disclosure summary::-webkit-details-marker { display: none; }
+  .disclosure summary::after { content: ""; width: 8px; height: 8px; border: solid var(--accent); border-width: 0 2px 2px 0; transform: rotate(45deg); margin-left: auto; margin-right: 4px; }
+  .disclosure[open] summary::after { transform: rotate(225deg); }
+  .disclosure[open] summary { border-bottom: 1px solid #e7d5b9; }
+  .count { font-size: 11px; color: var(--muted); font-weight: 700; }
+  .items, .details-body { display: grid; gap: 8px; padding: 9px; }
+  .item-box { min-width: 0; display: grid; gap: 6px; background: #faf0de; padding: 9px; border-radius: 8px; }
+  .item-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 3px 8px; font-size: 13px; }
+  .badge { padding: 2px 7px; font-size: 12px; }
+  .item-note { font-size: 12px; color: var(--muted); }
+  .linker-reading { color: var(--accent); font-size: 12px; }
+  .linker-options { margin-top: 2px; background: #fff9eb; }
+  .linker-options .details-body { gap: 10px; }
+  .linker-options[open] summary { color: var(--accent); }
+  .linker-options output { font-variant-numeric: tabular-nums; }
+  .number-input { width: 100%; min-height: 44px; padding: 7px 10px; border: 1px solid var(--border); border-radius: 10px; background: #fffdf6; color: var(--ink); font-size: 16px; }
+  .load-values { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 0; }
+  .load-values > div { background: #f5ecdb; border-radius: 5px; padding: 4px 6px; }
+  .load-values dt { color: var(--muted); font-size: 11px; }
+  .load-values dd { margin: 0; font-weight: 750; font-variant-numeric: tabular-nums; }
+  input[type="range"] { width: 100%; min-height: 38px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+  input[type="checkbox"] { width: 19px; height: 19px; margin: 0; accent-color: var(--accent); }
+  .membrane-fields { display: grid; gap: 8px; }
+  .bridge-state { padding: 5px 8px; border-radius: 7px; background: #edf1ea; color: #3d624f; }
+  .stage-tools > .gap-badge { padding: 5px 8px; border-radius: 7px; color: #744179; background: #f1e7ef; font-variant-numeric: tabular-nums; }
+  .stage-tools > .gap-badge[hidden] { display: none; }
+  .gap-controls { padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+  .membrane-loads { min-width: 0; }
+  .membrane-loads small { display: block; color: var(--muted); font-size: 11px; font-weight: 650; }
+  .bridge-state[data-bridged="true"] { background: #d7edda; color: #245f44; }
+  .stage-tools > .bridge-state[hidden] { display: none; }
+  .arm-chip small { font-size: 9px; }
+  .load-heading { margin: 0; color: var(--muted); font-size: 12px; }
+  .check-row { display: flex; gap: 8px; align-items: center; min-height: 44px; font-weight: 700; }
+  .legend { display: flex; flex-wrap: wrap; column-gap: 14px; row-gap: 5px; }
+  .legend span::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 5px; border-radius: 50%; background: var(--dot); }
+  .legend span:nth-child(1) { --dot: var(--success); }
+  .legend span:nth-child(2) { --dot: var(--strain); }
+  .legend span:nth-child(3) { --dot: var(--danger); }
+  .legend span:nth-child(4) { --dot: var(--compression); }
+  .cdr-key { display: flex; flex-wrap: wrap; gap: 6px; }
+  .cdr-key span { padding: 2px 6px; border: 1px solid currentColor; border-radius: 5px; font-weight: 750; }
+  .cdr-key span:nth-child(1) { color: #a73840; }
+  .cdr-key span:nth-child(2) { color: #28694c; }
+  .cdr-key span:nth-child(3) { color: #325ca3; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+  @media (max-width: 760px) {
+    .shell { max-width: 570px; padding: 16px 12px 24px; }
+    .masthead { gap: 12px; padding: 0 3px 13px; margin-bottom: 12px; }
+    .brand-mark { transform: rotate(-7deg) scale(.83); transform-origin: left center; margin-right: -10px; }
+    .masthead p { font-size: 12px; }
+    .layout { grid-template-columns: minmax(0, 1fr); gap: 13px; }
+    .panel-head { padding: 11px 11px 9px; }
+    .panel-head h2 { font-size: 23px; }
+    .panel-head p { font-size: 12px; }
+    .mobile-only { display: inline; }
+    .jump-link { padding: 12px 2px; font-size: 13px; flex: 0 0 auto; }
+    .stage { height: clamp(290px, 86vw, 430px); margin-inline: 7px; }
+    .stage-tools { min-height: 49px; padding: 2px 10px; }
+    .stage-message { margin: 0 7px 8px; }
+    .stat { padding: 8px 6px; }
+    .stat-value { font-size: clamp(15px, 4vw, 21px); }
+    .stat-label { font-size: 11px; }
+    .recipe-body { padding: 0 9px 10px; }
+    select { font-size: 16px; }
+  }
+  @media (max-width: 370px) {
+    .masthead h1 { font-size: 27px; }
+    .masthead p { max-width: 225px; }
+    .arm-palette { gap: 2px; }
+  }
+  @media (max-height: 520px) and (orientation: landscape) {
+    .stage { height: 340px; }
+  }
+  .experiment { padding: 10px 12px 0; }
+  #freeModel { width:100%; min-height:52px; background:#266246; color:#fffbed; font-size:19px; border:1px solid #204835; box-shadow:0 3px #183b29; }
+  #freeModel[aria-pressed=true] { background:#934327; box-shadow:0 3px #67321f; }
+  #gapControl { margin-top:12px; gap:0; border:0; padding:0; }
+  #gapControl .check-row { font-size:13px; min-height:44px; }
+  #gapControl output { font-weight:800; }
+  #benchLoads:not([hidden]) { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); border-radius:9px; background:#f4ead8; padding:8px 0; }
+  #benchLoads div { font-size:12px; color:var(--muted); padding:0 7px; }
+  #benchLoads div + div { border-left:1px solid var(--border); }
+  #benchLoads strong { display:block; color:var(--ink); font-variant-numeric:tabular-nums; }
+</style>
+</head>
+<body>
+<main class="shell">
+  <header class="masthead">
+    <div class="brand-mark" aria-hidden="true"><i class="llama-ear left"></i><i class="llama-ear right"></i><i class="llama-face"><i class="llama-muzzle"></i></i><i class="llama-tuft"></i><i class="llama-scarf"></i></div>
+    <div>
+      <h1>Pocket Antibody Lab</h1>
+      <p>A tiny playground for VHHs, linkers and Fc.</p>
+    </div>
+  </header>
+
+  <div class="layout">
+    <section class="panel bench" id="bench" aria-labelledby="benchTitle">
+      <header class="panel-head">
+        <div>
+          <h2 id="benchTitle">The binding bench</h2>
+          <p>Drag an arm to its matching target.</p>
+        </div>
+        <button type="button" class="reset-button" id="resetPosBtn"><span class="reset-glyph" aria-hidden="true">↻</span>Reset bench</button>
+      </header>
+      <div class="stage">
+        <canvas id="simCanvas" tabindex="0" aria-label="Interactive antibody binding bench" aria-describedby="canvasHelp">Antibody simulation</canvas>
+        <p class="sr-only" id="canvasHelp">Drag domains and targets to move them. You can also pick an arm and then tap its matching target. With the bench focused, press Space to cycle through pieces, use the arrow keys to move a piece, Enter to try matching a selected arm, and Escape to clear selection.</p>
+      </div>
+      <div class="experiment">
+        <button id="freeModel" type="button" aria-pressed="false">Free model</button>
+            <div class="field gap-controls" id="gapControl" hidden>
+              <div class="item-row">
+                <label for="cellGap">Membrane gap</label>
+                <output id="cellGapValue" for="cellGap" aria-live="off"></output>
+              </div>
+              <input type="range" id="cellGap" min="10" max="20" step=".1" value="14">
+              <label class="check-row"><input type="checkbox" id="floatGap"> Let the gap float</label>
+
+            </div>
+        <div id="benchLoads" hidden>
+          <div>Cell 1<strong id="topForce"></strong></div>
+          <div>Cell 2<strong id="bottomForce"></strong></div>
+          <div>Net gap force<strong id="netForce"></strong></div>
+        </div>
+      </div>
+      <div class="stage-tools">
+        <span id="armLabel">Tap an arm</span>
+        <div class="arm-palette" id="armPalette" role="group" aria-labelledby="armLabel"></div>
+        <span class="bridge-state" id="bridgeState" hidden></span>
+        <span class="gap-badge" id="liveGapBadge" hidden></span>
+        <a class="mobile-only jump-link" href="#recipe">Build ↓</a>
+      </div>
+      <p class="stage-message" id="eventLog" role="status">Match the letters. Then tug a bound target to see how long the bond holds.</p>
+      <div class="stat-grid">
+        <div class="stat">
+          <div class="stat-label">Bound arms</div>
+          <div class="stat-value" id="statBound">0 / 2</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Peak pull</div>
+          <div class="stat-value" id="statTension">0.0 pN</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Peak push</div>
+          <div class="stat-value" id="statCompression">0.0 pN</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label" title="Avidity estimate">Avidity</div>
+          <div class="stat-value" id="statAvidity">1.0×</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel recipe" id="recipe" aria-labelledby="recipeTitle">
+      <header class="panel-head">
+        <h2 id="recipeTitle">Build your antibody</h2>
+        <a class="mobile-only jump-link" href="#bench">Bench ↑</a>
+      </header>
+      <div class="recipe-body">
+        <div class="setup">
+          <div class="field">
+            <label for="archSelect">Format</label>
+            <select id="archSelect">
+              <option value="tandem">Linear tandem VHH chain</option>
+              <option value="fc_nterm">(VHH–Fc)₂ homodimer</option>
+              <option value="fc_split">VHH-A / VHH-B Fc dimer</option>
+              <option value="fc_tandem">(VHH–VHH–Fc)₂ homodimer</option>
+              <option value="fc_triple">(VHH–VHH–VHH–Fc)₂ homodimer</option>
+              <option value="fc_dual">(VHH–Fc–VHH)₂ homodimer</option>
+            </select>
+            <p class="item-note" id="formatNote" hidden></p>
+          </div>
+          <div class="field">
+            <label for="mobilitySelect">Target environment</label>
+            <select id="mobilitySelect">
+              <option value="fixed">Fixed matrix</option>
+              <option value="fluid">Free targets (2D)</option>
+              <option value="membrane_one">One fluid membrane (1D)</option>
+              <option value="membrane_two" selected>Two opposing fluid membranes</option>
+            </select>
+          </div>
+          <label class="check-row"><input type="checkbox" id="allowRotation"> Allow rotation</label>
+          <div class="setup-actions">
+            <button type="button" class="primary" id="addVhhBtn">+ Add VHH</button>
+            <button type="button" id="detachAllBtn">Detach all</button>
+          </div>
+        </div>
+
+        <details class="disclosure" id="membraneCard" open hidden>
+          <summary>Membrane setup</summary>
+          <div class="details-body">
+            <p class="item-note">Antigens slide along their membrane. The antibody moves in the space outside the cells.</p>
+            <dl class="load-values membrane-loads">
+              <div><dt>Cell 1 normal load</dt><dd><span id="cell1Load">0.0 pN</span><small id="cell1Shear">0.0 pN along membrane</small></dd></div>
+              <div id="cell2LoadCard" hidden><dt>Cell 2 normal load</dt><dd><span id="cell2Load">0.0 pN</span><small id="cell2Shear">0.0 pN along membrane</small></dd></div>
+              <div id="surfaceLoadCard" hidden><dt>Surface repulsion</dt><dd id="surfaceLoad">0.0 pN</dd></div>
+              <div id="gapLoadCard" hidden><dt>Net gap force</dt><dd id="gapLoad">0.0 pN</dd></div>
+            </dl>
+            <div class="membrane-fields" id="cellAssignments"></div>
+          </div>
+        </details>
+
+        <details class="disclosure" id="fcCard" hidden>
+          <summary>Fc core <span class="count" id="fcDimerType">Homodimer</span></summary>
+          <div class="details-body">
+            <div class="field">
+              <label for="fcHingeSelect">Core hinge</label>
+              <select id="fcHingeSelect"></select>
+            </div>
+            <p class="item-note" id="fcDesc"></p>
+          </div>
+        </details>
+
+        <details class="disclosure" open>
+          <summary>Linkers <span class="count" id="linkerCountLbl"></span></summary>
+          <div class="items" id="linkersContainer"></div>
+        </details>
+
+        <details class="disclosure">
+          <summary>VHH affinities <span class="count" id="vhhCountLbl"></span></summary>
+          <div class="items" id="vhhsContainer"></div>
+        </details>
+
+        <details class="disclosure">
+          <summary>Bench guide</summary>
+          <div class="details-body item-note">
+            <p>Free model adds random motion to free domains and mobile antigens. Matching arms dock automatically on close encounters. Starting it pins the current gap. Move the slider to hold a new gap or enable floating to let the membranes respond. Stop returns to manual play. Motion and capture rates are illustrative.</p>
+            <p>Solid pieces are VHHs. Drag an arm toward a matching socket to dock its CDR loops. Drag a target or the Fc core to move it. Pull a bound arm away to detach it.</p>
+            <p>To match without dragging, pick a letter below the bench and tap the same letter on the bench. With the bench focused, Space cycles through pieces, the arrow keys move the selected piece, Enter tries a match, and Esc clears the selection.</p>
+            <div class="legend" aria-label="Linker tension colors"><span>Slack ≤10 pN</span><span>Strained 10–40 pN</span><span>High tension &gt;40 pN</span><span>Net compression</span></div>
+            <label class="check-row"><input type="checkbox" id="showReadouts"> Show linker lengths and forces</label>
+            <p>With rotation on, linker pull and steric contact can turn VHHs and Fc. A bound VHH can tilt up to 55° around its antigen contact. To nudge a selected domain, focus the bench and press [ or ].</p>
+            <div class="cdr-key" aria-label="Complementarity-determining region colors"><span>CDR1 · red</span><span>CDR2 · green</span><span>CDR3 · blue</span></div>
+            <p>The three colored loops form the antigen-binding end. The N and C dots mark schematic termini. Tandem linkers go from the upstream VHH’s C terminus to the next VHH’s N terminus. The ports show topology in 2D and their positions vary among real VHHs.</p>
+            <p>VHH bodies are drawn at about 2.5 × 4 nm. Linker span is measured from port to port. Contour length (L₀) is the fully extended length. Custom coils use 0.36 nm per amino acid.</p>
+            <p>A minimum span adds a soft push below the chosen gap. A linker glycan adds a separate crowding push when the gap falls below its model diameter. Both oppose linker tension. Touching linked domains also repel.</p>
+            <p>Homodimers have two identical heavy chains. Copies of each VHH share an affinity, and copies of a linker share its settings. Either arm can dock an available antigen of the same letter.</p>
+            <p>Membrane modes show a 1D view of lateral antigen movement. A cell bridge forms when the antibody holds at least one target on each opposing membrane.</p>
+            <p>Cell loads sum the forces transmitted by bound arms. In floating mode, the membranes move symmetrically around the centreline. A short-range surface spring pushes back below 12 nm, and the bench limits the gap to 10–20 nm. These are model settings for the flat membranes.</p>
+            <p>Push rates and glycan sizes are illustrative. The glycan does not change the backbone length or affinity. The rupture and avidity readouts use net tension.</p>
+          </div>
+        </details>
+      </div>
+    </section>
+  </div>
+</main>
+<script>
+const LINKER_PRESETS = {
+  g4s1:   { name: "(G4S)1 — 5 aa",         aa: 5,  L0: 1.75, Lp: 0.40, type: "coil",  desc: "Ultra-short coil; abrupt force spike above 1.4 nm" },
+  g4s2:   { name: "(G4S)2 — 10 aa",        aa: 10, L0: 3.50, Lp: 0.40, type: "coil",  desc: "Short compliant tether; low tension under 2.5 nm" },
+  g4s4:   { name: "(G4S)4 — 20 aa", aa: 20, L0: 7.0, Lp: 0.40, type: "coil", desc: "Flexible coil with more reach for terminal-to-terminal links." },
+  g4s3:   { name: "(G4S)3 — 15 aa",        aa: 15, L0: 5.25, Lp: 0.40, type: "coil",  desc: "Standard soft entropic spring (~1–5 pN mid-range)" },
+  g4s6:   { name: "(G4S)6 — 30 aa",        aa: 30, L0: 10.5, Lp: 0.40, type: "coil",  desc: "Long slack cord; negligible pulling tension (<2 pN)" },
+  igg4:   { name: "Human IgG4 Hinge (12 aa)", aa: 12, L0: 3.60, Lp: 1.80, type: "hinge", desc: "ESKYGPPCPSCP — Proline-stiffened core, high torque" },
+  igg1:   { name: "Human IgG1 Hinge (15 aa)", aa: 15, L0: 4.50, Lp: 1.60, type: "hinge", desc: "EPKSCDKTHTCPPCP — Semi-rigid lever with 2 disulfides" },
+  cam2:   { name: "Camelid IgG2 Hinge (35 aa)", aa: 35, L0: 10.2, Lp: 2.60, type: "hinge", desc: "Polyproline/Gln rigid stalk; projects arms wide" },
+  igg3:   { name: "Human IgG3 Hinge (62 aa)", aa: 62, L0: 16.5, Lp: 2.10, type: "hinge", desc: "Extended multi-disulfide segmented spring" },
+  custom: { name: "Custom flexible coil", Lp: 0.40, type: "coil" }
+};
+
+const FC_HINGES = {
+  igg1_core: { name: "Human IgG1 (CPPCP — 2 S-S)", L0: 4.2, Lp: 1.8, ss: 2, desc: "2 interchain disulfides (CPPCP) pin heavy chains tightly." },
+  igg4_s228p:{ name: "Human IgG4 S228P (CPPCP — 2 S-S)", L0: 3.5, Lp: 2.0, ss: 2, desc: "Compact rigid core; prevents Fab-arm exchange." },
+  cam2_core: { name: "Camelid IgG2 Long Stalk (3 S-S)", L0: 9.5, Lp: 2.7, ss: 3, desc: "Long polyproline upper hinge + 3 core disulfides." },
+  igg3_core: { name: "Human IgG3 Extended (11 S-S)", L0: 15.0, Lp: 2.2, ss: 11, desc: "62-aa disulfide ladder giving maximum reach & stiffness." }
+};
+
+// Convert Kd (nM) to mechanical rupture force (pN)
+// High affinity (0.1 nM) -> ~145 pN; Moderate (10 nM) -> ~95 pN; Weak (500 nM) -> ~45 pN
+function kdToRuptureForce(kd_nM) {
+  const logKd = Math.log10(Math.max(0.05, Math.min(2000, kd_nM)));
+  // logKd ranges from -1.3 (0.05 nM) to 3.3 (2000 nM)
+  const force = 120 - 23 * logKd;
+  return Math.max(25, Math.min(165, force));
+}
+
+// Worm-Like Chain (WLC) + Bending Resistance Force (pN)
+function computeLinkerTension(distNm, p) {
+  const kBT = 4.114; // pN * nm at 298 K
+  // Effective extension ratio x = r / L0
+  const x = Math.min(0.985, distNm / p.L0);
+  if (x <= 0) return 0;
+  // Marko-Siggia WLC interpolation formula
+  const wlc = (kBT / p.Lp) * (0.25 * Math.pow(1 - x, -2) - 0.25 + x);
+  // IgG hinges also have torsional/bending stiffness that resists sharp kinking
+  const hingeBonus = p.type === "hinge" ? (distNm / p.L0) * 6.5 : 0;
+  return wlc + hingeBonus;
+}
+
+const VHH_COLORS = ["#9ab9ea", "#c5a7df", "#91cbb0", "#f2ba77", "#ed9caa", "#82caca"];
+const PX_PER_NM = 16;
+const VHH_RX = 1.25 * PX_PER_NM;
+const VHH_RY = 2 * PX_PER_NM;
+const TARGET_RX = 20;
+const TARGET_RY = 13;
+const DOCK_OFFSET = VHH_RY + TARGET_RY + 2;
+const CDR_COLORS = ["#c84852", "#329268", "#4779d3"];
+const FC_WIDTH = 6 * PX_PER_NM;
+const FC_HEIGHT = 7 * PX_PER_NM;
+const CONTOUR_NM_PER_AA = 0.36;
+const MAX_CUSTOM_AA = 100;
+const MIN_SPAN_RATE = 48;
+const GLYCAN_PUSH_RATE = 28;
+const DOMAIN_CONTACT_RATE = 60;
+const MAX_DOCK_TILT = 55 * Math.PI / 180;
+const DOCK_TILT_STIFFNESS = 100;
+const MAX_ANGULAR_STEP = .085;
+const MEMBRANE_STALK = 19;
+const DEFAULT_CELL_GAP = 14;
+const MIN_CELL_GAP = 10;
+const MAX_CELL_GAP = 20;
+const SURFACE_CLEARANCE_NM = 12;
+const SURFACE_PUSH_RATE = 30;
+const GAP_MOBILITY = .0009;
+const MAX_GAP_STEP = .035;
+const GAP_FORCE_TOLERANCE = .35;
+const ARCHITECTURES = {
+  fc_nterm: { beforeFc: [0], afterFc: [] },
+  fc_split: { beforeFc: [0], afterFc: [], splitN: true },
+  fc_tandem: { beforeFc: [0, 1], afterFc: [] },
+  fc_triple: { beforeFc: [0, 1, 2], afterFc: [] },
+  fc_dual: { beforeFc: [0], afterFc: [1] }
+};
+const GLYCAN_RADII = { none: 0, small: .6, medium: 1.2, large: 1.8 };
+const INK = "#392b25";
+const COMPRESSION_COLOR = "#744179";
+const TENSION_COLORS = { slack: "#388364", strained: "#a46408", high: "#b7423f" };
+
+const state = {
+  arch: "tandem",
+  builtArch: null,
+  started: false,
+  mobility: "membrane_two",
+  freeModel: false,
+  tandemCount: 2,
+  extendedDual: false,
+  gapNm: DEFAULT_CELL_GAP,
+  setGapNm: DEFAULT_CELL_GAP,
+  floatGap: false,
+  cellAssignments: {},
+  bridged: false,
+  fcHinge: "igg1_core",
+  vhhs: [],
+  linkers: [],
+  targets: [],
+  fcNode: null,
+  drag: null,
+  selection: null,
+  approach: null,
+  celebration: null,
+  allBoundSince: null,
+  showReadouts: false,
+  allowRotation: false,
+  packingPairs: [],
+  time: 0
+};
+
+const get = id => document.getElementById(id);
+const canvas = get("simCanvas");
+const ctx = canvas.getContext("2d");
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+const view = { width: 0, height: 0, scale: 1, dpr: 1 };
+const readyMessage = "Match the letters. Then tug a bound target to test the bond.";
+const armButtons = [];
+const statBound = get("statBound");
+const statTension = get("statTension");
+const statCompression = get("statCompression");
+const statAvidity = get("statAvidity");
+
+function tensionLevel(force) {
+  return force > 40 ? "high" : force > 10 ? "strained" : "slack";
+}
+
+function writeText(element, value) {
+  if (element.textContent !== value) element.textContent = value;
+}
+
+function logStatus(message, kind = "") {
+  const status = get("eventLog");
+  writeText(status, message);
+  status.classList.toggle("is-alert", kind === "alert");
+  status.classList.toggle("is-win", kind === "win");
+}
+
+function hasMembranes() {
+  return state.mobility === "membrane_one" || state.mobility === "membrane_two";
+}
+
+function membraneY(side) {
+  if (state.mobility === "membrane_one") return 56;
+  return view.height / 2 + (side === "top" ? -.5 : .5) * state.gapNm * PX_PER_NM;
+}
+
+function rotated(x, y, angle) {
+  const cos = Math.cos(angle);
+  const sin = Math.sin(angle);
+  return { x: cos * x - sin * y, y: sin * x + cos * y };
+}
+
+function offsetFrom(piece, x, y) {
+  const offset = rotated(x, y, piece.angle ?? 0);
+  return { x: piece.x + offset.x, y: piece.y + offset.y };
+}
+
+function clampPiece(piece, x = piece.x, y = piece.y) {
+  const rx = piece.rx ?? piece.w / 2;
+  const ry = piece.ry ?? piece.h / 2;
+  const angle = piece.angle ?? 0;
+  const cos = Math.cos(angle);
+  const sin = Math.sin(angle);
+  const horizontal = Math.hypot(rx * cos, ry * sin) + 7;
+  const vertical = Math.hypot(rx * sin, ry * cos) + 9;
+  piece.x = Math.max(horizontal, Math.min(view.width - horizontal, x));
+  if (piece.membrane) {
+    piece.y = membraneY(piece.membrane) - piece.armTip * MEMBRANE_STALK;
+    return;
+  }
+  if (hasMembranes() && piece.armTip === undefined) {
+    const upper = membraneY("top") + vertical;
+    const lower = state.mobility === "membrane_two" ? membraneY("bottom") - vertical : view.height - vertical;
+    piece.y = Math.max(upper, Math.min(lower, y));
+    return;
+  }
+  // Leave room inside the bench for a VHH to dock against a free target.
+  const dockMargin = DOCK_OFFSET + VHH_RY + 9;
+  const upper = piece.armTip === 1 ? dockMargin : vertical;
+  const lower = piece.armTip === -1 ? dockMargin : vertical;
+  piece.y = Math.max(upper, Math.min(view.height - lower, y));
+}
+
+function assignmentForSite(site, count) {
+  return state.cellAssignments[site] ?? (count === 1 ? "both" : site === 0 ? "top" : "bottom");
+}
+
+function rebuildTargets() {
+  finishDrag();
+  state.approach = null;
+  state.selection = null;
+  state.celebration = null;
+  state.allBoundSince = null;
+  for (const arm of state.vhhs) {
+    arm.boundTo = null;
+    arm.vx = 0;
+    arm.vy = 0;
+    arm.blockAutoDock = !state.freeModel;
+  }
+  const groups = new Map();
+  for (const arm of state.vhhs) {
+    if (!groups.has(arm.site)) groups.set(arm.site, []);
+    groups.get(arm.site).push(arm);
+  }
+  const lanes = { top: [], bottom: [] };
+  for (const [site, arms] of groups) {
+    const assignment = state.mobility === "membrane_two" ? assignmentForSite(site, groups.size)
+      : state.mobility === "membrane_one" || arms[0].tip < 0 ? "top" : "bottom";
+    if (assignment === "both") {
+      lanes.top.push(arms[0]);
+      lanes.bottom.push(arms.at(-1));
+    } else {
+      lanes[assignment].push(...arms);
+    }
+  }
+  state.targets = [];
+  for (const [side, arms] of Object.entries(lanes)) {
+    const spacing = Math.min(92, (view.width - 76) / Math.max(1, arms.length - 1));
+    const tip = side === "top" ? -1 : 1;
+    const membrane = hasMembranes() ? side : null;
+    for (const [index, arm] of arms.entries()) {
+      const y = view.height / 2 + (tip < 0 ? -100 : 124);
+      const target = {
+        id: state.targets.length, site: arm.site, letter: arm.letter, color: arm.color,
+        label: `Target ${arm.letter}${state.mobility === "membrane_two" ? side === "top" ? " on Cell 1" : " on Cell 2" : ""}`,
+        rx: TARGET_RX, ry: TARGET_RY, armTip: tip, membrane, vx: 0, vy: 0
+      };
+      clampPiece(target, view.width / 2 + (index - (arms.length - 1) / 2) * spacing, y);
+      state.targets.push(target);
+    }
+  }
+}
+
+function renderMembraneControls() {
+  const two = state.mobility === "membrane_two";
+  get("membraneCard").hidden = !hasMembranes();
+  get("gapControl").hidden = !two;
+  get("benchLoads").hidden = !two;
+  for (const id of ["bridgeState", "liveGapBadge", "cell2LoadCard", "surfaceLoadCard", "gapLoadCard"]) {
+    get(id).hidden = !two;
+  }
+  const container = get("cellAssignments");
+  container.replaceChildren();
+  if (!two) return;
+  const sites = [...new Set(state.vhhs.map(arm => arm.site))];
+  for (const site of sites) {
+    const field = document.createElement("div");
+    field.className = "field";
+    const label = document.createElement("label");
+    const select = document.createElement("select");
+    select.id = `cell-for-${site}`;
+    label.htmlFor = select.id;
+    label.textContent = `Antigen ${antigenLetter(site)}`;
+    for (const [value, name] of [["top", "Cell 1 (top)"], ["bottom", "Cell 2 (bottom)"], ["both", "Both cells"]]) {
+      select.add(new Option(name, value));
+    }
+    select.value = assignmentForSite(site, sites.length);
+    select.addEventListener("change", () => {
+      state.cellAssignments[site] = select.value;
+      rebuildTargets();
+      logStatus(`Moved antigen ${antigenLetter(site)} to ${select.selectedOptions[0].textContent.toLowerCase()}. Existing bonds released.`);
+    });
+    field.append(label, select);
+    container.append(field);
+  }
+  updateGapOutput();
+}
+
+// Gaussian displacements per fixed simulation tick, in bench units.
+function brownianStep(scale) {
+  const radius = Math.sqrt(-2 * Math.log(1 - Math.random()));
+  return scale * radius * Math.cos(2 * Math.PI * Math.random());
+}
+
+function diffuseDomain(piece, scale) {
+  piece.x += brownianStep(scale);
+  piece.y += brownianStep(scale);
+  if (state.allowRotation) rotatePiece(piece, brownianStep(.028));
+}
+
+function pinCurrentGap() {
+  state.floatGap = false;
+  get("floatGap").checked = false;
+  state.setGapNm = state.gapNm;
+  get("cellGap").value = state.gapNm;
+  updateGapOutput();
+}
+
+get("freeModel").addEventListener("click", event => {
+  finishDrag();
+  state.approach = null;
+  setSelection(null);
+  state.freeModel = !state.freeModel;
+  const button = event.currentTarget;
+  button.setAttribute("aria-pressed", state.freeModel);
+  button.textContent = state.freeModel ? "Stop free model" : "Free model";
+  if (state.freeModel) {
+    state.started = true;
+    if (state.mobility === "membrane_two") pinCurrentGap();
+    for (const arm of state.vhhs) arm.blockAutoDock = false;
+    logStatus("Brownian motion on. Free arms can catch matching targets on contact.");
+  } else {
+    logStatus("Back to manual play. Drag a target or pick an arm.");
+  }
+});
+
+function updateGapOutput() {
+  const value = `${state.setGapNm.toFixed(1)} nm`;
+  writeText(get("cellGapValue"), value);
+  get("cellGap").setAttribute("aria-valuetext", value);
+}
+
+function setMembraneGap(gapNm) {
+  if (gapNm === state.gapNm) return;
+  state.gapNm = gapNm;
+  for (const target of state.targets) clampPiece(target);
+  for (const arm of state.vhhs) {
+    if (arm.boundTo === null) clampPiece(arm);
+    else snapToTarget(arm, state.targets[arm.boundTo]);
+  }
+  if (state.fcNode) clampPiece(state.fcNode);
+}
+
+get("cellGap").addEventListener("input", event => {
+  const chosen = event.target.valueAsNumber;
+  state.setGapNm = chosen;
+  state.floatGap = false;
+  get("floatGap").checked = false;
+  finishDrag();
+  setMembraneGap(state.setGapNm);
+  updateGapOutput();
+});
+
+get("floatGap").addEventListener("change", event => {
+  state.floatGap = event.target.checked;
+  if (!state.floatGap) pinCurrentGap();
+  logStatus(state.floatGap ? "The membranes can now follow the force of a cell bridge." : "The membranes are pinned at the current gap.");
+});
+
+function resizeCanvas() {
+  const cssWidth = canvas.clientWidth;
+  const cssHeight = canvas.clientHeight;
+  if (!cssWidth || !cssHeight) return;
+  const dpr = Math.min(3, window.devicePixelRatio || 1);
+  const scale = Math.min(1.23, cssWidth / 416, cssHeight / 365);
+  const width = cssWidth / scale;
+  const height = cssHeight / scale;
+  const dx = (width - view.width) / 2;
+  const dy = (height - view.height) / 2;
+
+  if (width !== view.width || height !== view.height || scale !== view.scale || dpr !== view.dpr) {
+    finishDrag();
+    Object.assign(view, { width, height, scale, dpr });
+    canvas.width = Math.round(cssWidth * dpr);
+    canvas.height = Math.round(cssHeight * dpr);
+    ctx.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
+    const pieces = [...state.targets, ...state.vhhs];
+    if (state.fcNode) pieces.push(state.fcNode);
+    pieces.forEach(piece => clampPiece(piece, piece.x + dx, piece.y + dy));
+    for (const arm of state.vhhs) {
+      if (arm.boundTo !== null) snapToTarget(arm, state.targets[arm.boundTo]);
+    }
+    draw();
+  }
+}
+
+function fcChainOffset(fc) {
+  return fc.w * .24;
+}
+
+function getFcAnchor(fc, chain, terminus) {
+  return offsetFrom(fc, (chain === 0 ? -1 : 1) * fcChainOffset(fc), (terminus === "N" ? -.5 : .5) * fc.h);
+}
+
+function getLinkerPreset({ settings }) {
+  const preset = LINKER_PRESETS[settings.preset];
+  if (settings.preset !== "custom") return preset;
+  return { ...preset, aa: settings.customAa, L0: settings.customAa * CONTOUR_NM_PER_AA };
+}
+
+function vhhPort(arm, terminus) {
+  const flip = -arm.tip;
+  const mirror = arm.chain === 1 ? -1 : 1;
+  const isN = terminus === "N";
+  return offsetFrom(arm, (isN ? -.86 : .46) * arm.rx * flip * mirror, (isN ? -.50 : .89) * arm.ry * flip);
+}
+
+function contactProfile(piece, nx, ny) {
+  const rx = piece.rx ?? piece.w / 2;
+  const ry = piece.ry ?? piece.h / 2;
+  const local = rotated(nx, ny, -(piece.angle ?? 0));
+  const radius = 1 / Math.hypot(local.x / rx, local.y / ry);
+  const slope = radius ** 3 * local.x * local.y * (1 / ry ** 2 - 1 / rx ** 2);
+  return { radius, slope };
+}
+
+function contactGeometry(from, to, fallbackX = 1, fallbackY = 0) {
+  const dx = to.x - from.x;
+  const dy = to.y - from.y;
+  const distance = Math.hypot(dx, dy);
+  const contactX = distance > .001 ? dx / distance : fallbackX;
+  const contactY = distance > .001 ? dy / distance : fallbackY;
+  const a = contactProfile(from, contactX, contactY);
+  const b = contactProfile(to, contactX, contactY);
+  return {
+    contactX, contactY, fromSlope: a.slope, toSlope: b.slope,
+    gapNm: (distance - a.radius - b.radius) / PX_PER_NM
+  };
+}
+
+function linkerGeometry(linker) {
+  const fromFc = linker.fromType === "fc";
+  const from = fromFc ? state.fcNode : state.vhhs[linker.fromIdx];
+  const to = state.vhhs[linker.toIdx];
+  const start = fromFc ? getFcAnchor(from, linker.chain, linker.fcTerm) : vhhPort(from, "C");
+  const end = vhhPort(to, fromFc && linker.fcTerm === "N" ? "C" : "N");
+  const dx = end.x - start.x;
+  const dy = end.y - start.y;
+  const span = Math.hypot(dx, dy);
+  const ux = span > .001 ? dx / span : linker.ux ?? 1;
+  const uy = span > .001 ? dy / span : linker.uy ?? 0;
+  return { start, end, ux, uy, spanNm: span / PX_PER_NM, ...contactGeometry(from, to, ux, uy) };
+}
+
+function getLinkerForces(linker, geometry) {
+  const { spanNm, gapNm } = geometry;
+  const tension = computeLinkerTension(spanNm, getLinkerPreset(linker));
+  const minimum = MIN_SPAN_RATE * Math.max(0, linker.settings.minSpan - spanNm);
+  const glycan = GLYCAN_PUSH_RATE * Math.max(0, 2 * GLYCAN_RADII[linker.settings.glycan] - spanNm);
+  const contact = DOMAIN_CONTACT_RATE * Math.max(0, -gapNm);
+  return { tension, minimum, glycan, contact, net: tension - minimum - glycan };
+}
+
+function maxMinSpan(linker) {
+  return Math.floor(getLinkerPreset(linker).L0 * 10 + 1e-6) / 10;
+}
+
+function formatForce(force) {
+  return force >= 1000 ? `${(force / 1000).toFixed(1)} nN` : `${force.toFixed(1)} pN`;
+}
+
+function antigenLetter(site) {
+  return String.fromCharCode(65 + site);
+}
+
+function addArm(site, chain, { x, y, tip }, affinities) {
+  const letter = antigenLetter(site);
+  const name = `VHH-${letter}`;
+  const affinity = affinities.get(site) ?? { kd: site === 0 ? 1.5 : site === 1 ? 8 : 15 };
+  affinities.set(site, affinity);
+  const arm = {
+    id: state.vhhs.length, site, chain, letter, name, color: VHH_COLORS[site],
+    label: chain === null ? name : `${name}, chain ${chain + 1}`,
+    affinity, x, y, tip, vx: 0, vy: 0, angle: 0, omega: 0, rx: VHH_RX, ry: VHH_RY, boundTo: null, blockAutoDock: false, autoDockAfter: 0
+  };
+  clampPiece(arm);
+  state.vhhs.push(arm);
+  return arm;
+}
+
+function addLinker(from, to, { label, chain = null, fcTerm = null }, settings) {
+  const shared = settings.get(label) ?? { preset: "g4s3", customAa: 25, minSpan: 0, glycan: "none" };
+  settings.set(label, shared);
+  state.linkers.push({
+    id: state.linkers.length, label, chain, fcTerm, settings: shared,
+    fromType: from ? "vhh" : "fc", fromIdx: from?.id, toIdx: to.id
+  });
+}
+
+function addTandem(from, to, settings) {
+  addLinker(from, to, { label: `${from.name} C → ${to.name} N`, chain: to.chain }, settings);
+}
+
+function buildLinear(affinities, settings) {
+  const count = state.tandemCount;
+  for (let site = 0; site < count; site++) {
+    const span = Math.min(86, (view.width - 68) / (count - 1));
+    const offset = site - (count - 1) / 2;
+    const tip = state.mobility === "membrane_two" && assignmentForSite(site, count) === "bottom" ? 1 : -1;
+    const arm = addArm(site, null, {
+      x: view.width / 2 + offset * span, y: view.height / 2 + (hasMembranes() ? -tip * 10 : 44 + Math.abs(offset) * 5), tip
+    }, affinities);
+    if (site > 0) addTandem(state.vhhs[site - 1], arm, settings);
+  }
+}
+
+function buildFcDimer(architecture, affinities, settings) {
+  const cx = view.width / 2;
+  const cy = view.height / 2;
+  const before = architecture.beforeFc;
+  const after = state.arch === "fc_dual" && state.extendedDual ? [...architecture.afterFc, 2] : architecture.afterFc;
+  state.fcNode = { x: cx, y: cy + (!after.length && !hasMembranes() ? 29 : 0), vx: 0, vy: 0, angle: 0, omega: 0, w: FC_WIDTH, h: FC_HEIGHT };
+  clampPiece(state.fcNode);
+  const arms = [...before, ...after].map(site => [0, 1].map(chain => {
+    const side = chain === 0 ? -1 : 1;
+    const atN = before.includes(site);
+    const specificity = architecture.splitN ? chain : site;
+    const twoMembranes = state.mobility === "membrane_two";
+    const facingBottom = !atN || (before.length > 1 && twoMembranes && assignmentForSite(site, before.length) === "bottom");
+    const tip = facingBottom ? 1 : -1;
+    const spread = before.length === 3 ? [142, 104, 64][site]
+      : before.length === 2 ? [110, 67][site] : site === 2 ? 120 : 70;
+    const offset = before.length === 3
+      ? (twoMembranes ? (facingBottom ? [36, 36, 8][site] : [-62, -44, -29][site]) : [-118, -87, -50][site])
+      : before.length === 2 ? (site === 0 ? -78 : facingBottom ? 16 : -50)
+      : atN ? -79 : site === 2 ? 107 : 81;
+    return addArm(specificity, chain, { x: cx + side * spread, y: cy + offset, tip }, affinities);
+  }));
+
+  for (let chain = 0; chain < 2; chain++) {
+    const nArm = arms[before.at(-1)][chain];
+    addLinker(null, nArm, {
+      label: `${nArm.name} C → Fc N`, chain, fcTerm: "N"
+    }, settings);
+    for (let index = 1; index < before.length; index++) {
+      addTandem(arms[before[index - 1]][chain], arms[before[index]][chain], settings);
+    }
+    if (!after.length) continue;
+    const cArm = arms[after[0]][chain];
+    addLinker(null, cArm, { label: `Fc C → ${cArm.name} N`, chain, fcTerm: "C" }, settings);
+    if (after.length > 1) addTandem(cArm, arms[after[1]][chain], settings);
+  }
+}
+
+function rebuildConstruct() {
+  finishDrag();
+  state.started = state.allowRotation || state.freeModel;
+  state.selection = null;
+  state.approach = null;
+  state.celebration = null;
+  state.allBoundSince = null;
+  state.bridged = false;
+  const sameArchitecture = state.arch === state.builtArch;
+  const affinities = new Map(sameArchitecture ? state.vhhs.map(arm => [arm.site, arm.affinity]) : []);
+  const linkSettings = new Map(sameArchitecture ? state.linkers.map(linker => [linker.label, linker.settings]) : []);
+  state.builtArch = state.arch;
+  state.vhhs = [];
+  state.linkers = [];
+  state.fcNode = null;
+
+  const architecture = ARCHITECTURES[state.arch];
+  if (architecture) buildFcDimer(architecture, affinities, linkSettings);
+  else buildLinear(affinities, linkSettings);
+  rebuildTargets();
+  rebuildPackingPairs();
+
+  get("fcCard").hidden = !architecture;
+  writeText(get("fcDimerType"), architecture?.splitN ? "Two specificities" : "Homodimer");
+  const canAdd = state.arch === "fc_dual" ? !state.extendedDual : !architecture && state.tandemCount < 6;
+  const addBtn = get("addVhhBtn");
+  addBtn.disabled = !canAdd;
+  addBtn.textContent = canAdd ? (architecture ? "+ Add VHH pair" : "+ Add VHH")
+    : state.vhhs.length === 6 && state.arch !== "fc_triple" ? "Max 6 arms" : `Fixed ${state.vhhs.length} arms`;
+  const note = get("formatNote");
+  note.hidden = !architecture;
+  if (architecture) {
+    const chain = [
+      ...architecture.beforeFc.map(site => `VHH-${antigenLetter(site)}`), "Fc",
+      ...architecture.afterFc.map(site => `VHH-${antigenLetter(site)}`),
+      ...(state.arch === "fc_dual" && state.extendedDual ? ["VHH-C"] : [])
+    ];
+    writeText(note, architecture.splitN ? "Two chains · VHH-A–Fc and VHH-B–Fc" : `Two identical chains · ${chain.join("–")}`);
+  }
+  renderControls();
+  renderMembraneControls();
+  updateMembraneForces(emptyMembraneLoads(), false);
+  updateHud(0, 0);
+}
+
+function rebuildPackingPairs() {
+  const pieces = state.fcNode ? [...state.vhhs, state.fcNode] : state.vhhs;
+  state.packingPairs = [];
+  for (const [index, from] of pieces.entries()) {
+    for (const to of pieces.slice(index + 1)) {
+      const linked = state.linkers.some(linker => {
+        const a = linker.fromType === "fc" ? state.fcNode : state.vhhs[linker.fromIdx];
+        const b = state.vhhs[linker.toIdx];
+        return (a === from && b === to) || (a === to && b === from);
+      });
+      if (!linked) state.packingPairs.push([from, to]);
+    }
+  }
+}
+
+function formatKd(kd) {
+  return kd < 10 ? kd.toFixed(2) : kd.toFixed(0);
+}
+
+function buildLinkerControl(copies) {
+  const [linker] = copies;
+  const id = linker.id;
+  const box = document.createElement("div");
+  box.className = "item-box";
+  box.innerHTML = `
+    <div class="item-row">
+      <label for="linker-${id}"><strong>${linker.label}${copies.length > 1 ? " ×2" : ""}</strong></label>
+      <span class="linker-reading"></span>
+    </div>
+    <select id="linker-${id}"></select>
+    <div class="field custom-length" hidden>
+      <label for="length-${id}">Custom length (amino acids)</label>
+      <input class="number-input" type="number" inputmode="numeric" id="length-${id}" min="1" max="${MAX_CUSTOM_AA}" step="1">
+    </div>
+    <p class="item-note preset-note"></p>
+    <details class="disclosure linker-options">
+      <summary>Min span &amp; glycan</summary>
+      <div class="details-body">
+        <div class="field">
+          <div class="item-row">
+            <label for="min-span-${id}">Minimum span</label>
+            <output for="min-span-${id}" aria-live="off"></output>
+          </div>
+          <input id="min-span-${id}" type="range" min="0" step="0.1">
+          <p class="item-note">0 = off. Below this span the linker pushes outward.</p>
+        </div>
+        <div class="field">
+          <label for="glycan-${id}">Linker glycan</label>
+          <select id="glycan-${id}"></select>
+          <p class="item-note">Models crowding by a glycan at the midpoint.</p>
+        </div>
+        <dl class="load-values">
+          <div><dt>Net linker load</dt><dd data-load="net"></dd></div>
+          <div><dt>Port-to-port span</dt><dd data-load="gap"></dd></div>
+          <div><dt>Backbone pull</dt><dd data-load="tension"></dd></div>
+          <div><dt>Minimum span push</dt><dd data-load="minimum"></dd></div>
+          <div><dt>Glycan push</dt><dd data-load="glycan"></dd></div>
+          <div><dt>Domain contact push</dt><dd data-load="contact"></dd></div>
+        </dl>
+      </div>
+    </details>`;
+  const getField = prefix => box.querySelector(`#${prefix}-${id}`);
+  const select = getField("linker");
+  const length = getField("length");
+  const minimum = getField("min-span");
+  const glycan = getField("glycan");
+  const options = box.querySelector(".linker-options");
+  const minOutput = box.querySelector("output");
+  const presetReading = box.querySelector(".linker-reading");
+  const presetNote = box.querySelector(".preset-note");
+  const table = box.querySelector(".load-values");
+  const detailTables = [table];
+  if (copies.length > 1) {
+    const label = document.createElement("p");
+    label.className = "load-heading";
+    label.textContent = "Chain 1";
+    table.before(label);
+    const secondLabel = label.cloneNode();
+    secondLabel.textContent = "Chain 2";
+    const secondTable = table.cloneNode(true);
+    table.after(secondLabel, secondTable);
+    detailTables.push(secondTable);
+  }
+
+  for (const [value, preset] of Object.entries(LINKER_PRESETS)) select.add(new Option(preset.name, value));
+  for (const [size, radius] of Object.entries(GLYCAN_RADII)) {
+    const name = size === "none" ? "None" : `${size[0].toUpperCase()}${size.slice(1)} · ${(2 * radius).toFixed(1)} nm model diameter`;
+    glycan.add(new Option(name, size));
+  }
+  select.value = linker.settings.preset;
+  length.value = linker.settings.customAa;
+  glycan.value = linker.settings.glycan;
+
+  function updateMinimum() {
+    const value = linker.settings.minSpan === 0 ? "Off" : `${linker.settings.minSpan.toFixed(1)} nm`;
+    writeText(minOutput, value);
+    minimum.setAttribute("aria-valuetext", value);
+  }
+
+  function updatePreset() {
+    const preset = getLinkerPreset(linker);
+    const limit = maxMinSpan(linker);
+    writeText(presetReading, `L₀ ${Number(preset.L0.toFixed(2))} nm · Lₚ ${preset.Lp} nm`);
+    writeText(presetNote, preset.desc ?? "Flexible coil with length estimated from amino acid count.");
+    length.closest(".custom-length").hidden = linker.settings.preset !== "custom";
+    minimum.max = limit;
+    linker.settings.minSpan = Math.min(linker.settings.minSpan, limit);
+    minimum.value = linker.settings.minSpan;
+    updateMinimum();
+  }
+
+  select.addEventListener("change", () => {
+    linker.settings.preset = select.value;
+    updatePreset();
+  });
+  length.addEventListener("change", () => {
+    const value = Number.isFinite(length.valueAsNumber) ? Math.round(length.valueAsNumber) : linker.settings.customAa;
+    linker.settings.customAa = Math.max(1, Math.min(MAX_CUSTOM_AA, value));
+    length.value = linker.settings.customAa;
+    updatePreset();
+  });
+  minimum.addEventListener("input", () => {
+    linker.settings.minSpan = minimum.valueAsNumber;
+    updateMinimum();
+  });
+  glycan.addEventListener("change", () => {
+    linker.settings.glycan = glycan.value;
+  });
+  copies.forEach((copy, index) => {
+    const cells = Array.from(detailTables[index].querySelectorAll("[data-load]"));
+    copy.updateReadings = (forces, span) => {
+      if (!options.open) return;
+      for (const cell of cells) {
+        const value = cell.dataset.load;
+        const text = value === "gap" ? `${span.toFixed(2)} nm` : value === "net"
+          ? `${forces.net < -.05 ? "Push " : forces.net >= .05 ? "Pull " : ""}${formatForce(Math.abs(forces.net))}`
+          : formatForce(forces[value]);
+        writeText(cell, text);
+      }
+    };
+  });
+  updatePreset();
+  return box;
+}
+
+function renderControls() {
+  const fcSelect = get("fcHingeSelect");
+  if (!fcSelect.options.length) {
+    for (const [value, hinge] of Object.entries(FC_HINGES)) fcSelect.add(new Option(hinge.name, value));
+  }
+  fcSelect.value = state.fcHinge;
+  writeText(get("fcDesc"), FC_HINGES[state.fcHinge].desc);
+
+  const linkerContainer = get("linkersContainer");
+  linkerContainer.replaceChildren();
+  writeText(get("linkerCountLbl"), `${state.linkers.length}`);
+  const groups = new Map();
+  for (const linker of state.linkers) {
+    if (!groups.has(linker.settings)) groups.set(linker.settings, []);
+    groups.get(linker.settings).push(linker);
+  }
+  for (const copies of groups.values()) linkerContainer.append(buildLinkerControl(copies));
+
+  const vhhContainer = get("vhhsContainer");
+  const palette = get("armPalette");
+  vhhContainer.replaceChildren();
+  palette.replaceChildren();
+  armButtons.length = 0;
+  writeText(get("vhhCountLbl"), `${state.vhhs.length}`);
+
+  const minLogKd = Math.log10(0.05);
+  const logKdSpan = Math.log10(1000) - minLogKd;
+  const renderedAffinities = new Set();
+  for (const arm of state.vhhs) {
+    const chip = document.createElement("button");
+    chip.type = "button";
+    chip.className = "arm-chip";
+    chip.style.setProperty("--piece", arm.color);
+    chip.innerHTML = `<span aria-hidden="true">${arm.letter}${arm.chain === null || state.arch === "fc_split" ? "" : ["₁", "₂"][arm.chain]}</span>`;
+    chip.addEventListener("click", () => {
+      const isSelected = state.selection?.type === "vhh" && state.selection.piece === arm;
+      if (isSelected) {
+        setSelection(null);
+        logStatus(readyMessage);
+      } else {
+        setSelection({ type: "vhh", piece: arm });
+      }
+    });
+    palette.append(chip);
+    armButtons.push(chip);
+    if (renderedAffinities.has(arm.affinity)) continue;
+    renderedAffinities.add(arm.affinity);
+
+    const box = document.createElement("div");
+    box.className = "item-box";
+    box.innerHTML = `
+      <div class="item-row">
+        <label class="badge" style="--piece:${arm.color}" for="affinity-${arm.id}">${arm.name}${arm.chain === null || state.arch === "fc_split" ? "" : " ×2"}</label>
+        <output for="affinity-${arm.id}" aria-live="off"></output>
+      </div>
+      <input type="range" id="affinity-${arm.id}" min="0" max="100" aria-label="${arm.name} affinity">
+      <div class="item-row item-note"><span>0.05 nM · tighter</span><span>1000 nM · weaker</span></div>`;
+    const input = box.querySelector("input");
+    const readout = box.querySelector("output");
+    const updateAffinity = () => {
+      const kd = `${formatKd(arm.affinity.kd)} nM`;
+      input.setAttribute("aria-valuetext", `K D ${kd}`);
+      readout.innerHTML = `K<sub>D</sub> ${kd} · Limit ${kdToRuptureForce(arm.affinity.kd).toFixed(0)} pN`;
+    };
+    input.value = Math.round((Math.log10(arm.affinity.kd) - minLogKd) / logKdSpan * 100);
+    input.addEventListener("input", () => {
+      arm.affinity.kd = Math.pow(10, minLogKd + Number(input.value) / 100 * logKdSpan);
+      updateAffinity();
+    });
+    updateAffinity();
+    vhhContainer.append(box);
+  }
+  updatePalette();
+}
+
+function updatePalette() {
+  for (const arm of state.vhhs) {
+    const chip = armButtons[arm.id];
+    const isBound = arm.boundTo !== null;
+    const selected = state.selection?.type === "vhh" && state.selection.piece === arm;
+    const label = `${arm.label}${isBound ? ", bound" : ""}`;
+    if (chip.getAttribute("aria-pressed") !== String(selected)) chip.setAttribute("aria-pressed", selected);
+    if (chip.getAttribute("aria-label") !== label) chip.setAttribute("aria-label", label);
+    chip.classList.toggle("is-bound", isBound);
+  }
+}
+
+get("archSelect").addEventListener("change", event => {
+  state.arch = event.target.value;
+  rebuildConstruct();
+  logStatus(`Loaded ${event.target.selectedOptions[0].textContent}.`);
+});
+
+get("mobilitySelect").addEventListener("change", event => {
+  state.mobility = event.target.value;
+  rebuildConstruct();
+  logStatus(hasMembranes() ? "Drag antigens sideways along their membrane." : readyMessage);
+});
+
+get("fcHingeSelect").addEventListener("change", event => {
+  state.fcHinge = event.target.value;
+  writeText(get("fcDesc"), FC_HINGES[state.fcHinge].desc);
+});
+
+get("addVhhBtn").addEventListener("click", () => {
+  if (state.arch === "fc_dual" && !state.extendedDual) {
+    state.extendedDual = true;
+    rebuildConstruct();
+    logStatus("Added VHH-C to both heavy chains.");
+  } else if (state.arch === "tandem" && state.tandemCount < 6) {
+    state.tandemCount++;
+    rebuildConstruct();
+    logStatus(`Added VHH-${antigenLetter(state.tandemCount - 1)}.`);
+  }
+});
+
+get("resetPosBtn").addEventListener("click", () => {
+  state.gapNm = state.setGapNm;
+  rebuildConstruct();
+  logStatus(readyMessage);
+});
+
+get("detachAllBtn").addEventListener("click", () => {
+  finishDrag();
+  state.approach = null;
+  state.celebration = null;
+  state.allBoundSince = null;
+  state.vhhs.forEach(arm => {
+    if (arm.boundTo !== null) releaseArm(arm);
+  });
+  setSelection(null);
+  logStatus("All arms detached.");
+});
+
+get("showReadouts").addEventListener("change", event => {
+  state.showReadouts = event.target.checked;
+});
+
+get("allowRotation").addEventListener("change", event => {
+  state.allowRotation = event.target.checked;
+  if (state.allowRotation) {
+    state.started = true;
+    logStatus("Rotation on. Linker forces can turn the domains.");
+    return;
+  }
+  const pieces = state.fcNode ? [...state.vhhs, state.fcNode] : state.vhhs;
+  for (const piece of pieces) {
+    piece.omega = 0;
+    piece.angle = 0;
+    if (piece.boundTo != null) snapToTarget(piece, state.targets[piece.boundTo]);
+    else clampPiece(piece);
+  }
+  logStatus("Rotation off. The domains are upright again.");
+});
+
+function setSelection(selection) {
+  state.selection = selection;
+  updatePalette();
+  if (!selection) return;
+  const { type, piece } = selection;
+  if (type === "vhh") {
+    logStatus(piece.boundTo === null ? `VHH-${piece.letter} picked. Tap target ${piece.letter} to match.` : `VHH-${piece.letter} is bound. Drag the arm to unhook it.`);
+  } else {
+    logStatus(`${piece.label ?? "Fc core"} picked. Drag it or use the arrow keys to move it.`);
+  }
+}
+
+function releaseArm(arm) {
+  arm.boundTo = null;
+  arm.blockAutoDock = true;
+  arm.autoDockAfter = state.time + 1.5;
+}
+
+function dockY(target) {
+  return target.y - target.armTip * DOCK_OFFSET;
+}
+
+function dockPivot(target) {
+  return { x: target.x, y: target.y - target.armTip * (DOCK_OFFSET - VHH_RY) };
+}
+
+function snapToTarget(arm, target) {
+  arm.tip = target.armTip;
+  const pivot = dockPivot(target);
+  const center = rotated(0, -target.armTip * VHH_RY, arm.angle);
+  arm.x = pivot.x + center.x;
+  arm.y = pivot.y + center.y;
+}
+
+function aimAtTarget(arm, target) {
+  arm.tip = target.armTip;
+  arm.angle = 0;
+  arm.omega = 0;
+}
+
+function rotatePiece(piece, delta) {
+  if (piece.boundTo != null) {
+    const next = piece.angle + delta;
+    piece.angle = Math.min(MAX_DOCK_TILT, Math.max(-MAX_DOCK_TILT, next));
+    if (piece.angle !== next) piece.omega = 0;
+    snapToTarget(piece, state.targets[piece.boundTo]);
+  } else {
+    const next = piece.angle + delta;
+    piece.angle = Math.atan2(Math.sin(next), Math.cos(next));
+    clampPiece(piece);
+  }
+}
+
+function integrateRotation(piece, torque, mobility) {
+  if (!state.allowRotation || isHeld(piece)) return;
+  piece.omega = Math.max(-MAX_ANGULAR_STEP, Math.min(MAX_ANGULAR_STEP, piece.omega * .68 + torque * mobility));
+  if (Math.abs(piece.omega) < .00001) piece.omega = 0;
+  rotatePiece(piece, piece.omega);
+}
+
+function occupyingArm(target) {
+  return state.vhhs.find(arm => arm.boundTo === target.id);
+}
+
+function canDock(arm, target) {
+  return target?.site === arm.site
+    && !occupyingArm(target)
+    && (state.approach?.target !== target || state.approach.arm === arm);
+}
+
+function nearestTarget(arm, x = arm.x, y = arm.y, includeSocket = false) {
+  let nearest = null;
+  let best = Infinity;
+  for (const target of state.targets) {
+    if (!canDock(arm, target)) continue;
+    const pose = Math.hypot(x - target.x, y - dockY(target));
+    const distance = includeSocket ? Math.min(pose, Math.hypot(x - target.x, y - target.y)) : pose;
+    if (distance < best) {
+      nearest = target;
+      best = distance;
+    }
+  }
+  return { target: nearest, distance: best };
+}
+
+function dockArm(arm, target) {
+  if (!canDock(arm, target)) return;
+  arm.boundTo = target.id;
+  aimAtTarget(arm, target);
+  snapToTarget(arm, target);
+  arm.vx = 0;
+  arm.vy = 0;
+  arm.blockAutoDock = false;
+  logStatus(`${arm.label} matched ${target.label.toLowerCase()}.`);
+}
+
+function approachTarget(arm, target = nearestTarget(arm).target) {
+  if (arm.boundTo !== null || !canDock(arm, target)) return;
+  state.started = true;
+  state.approach = { arm, target };
+  setSelection(null);
+  logStatus(`${arm.label} is moving toward ${target.label.toLowerCase()}.`);
+}
+
+function advanceApproach() {
+  if (!state.approach) return;
+  const { arm, target } = state.approach;
+  if (!canDock(arm, target)) {
+    state.approach = null;
+    return;
+  }
+  const dx = target.x - arm.x;
+  const dy = dockY(target) - arm.y;
+  const distance = Math.hypot(dx, dy);
+  if (distance <= 24) aimAtTarget(arm, target);
+  if (distance <= 3) {
+    dockArm(arm, target);
+    state.approach = null;
+  } else {
+    clampPiece(arm, arm.x + dx / distance * 3, arm.y + dy / distance * 3);
+  }
+}
+
+function getPointerPos(event) {
+  const rect = canvas.getBoundingClientRect();
+  return { x: (event.clientX - rect.left) / view.scale, y: (event.clientY - rect.top) / view.scale };
+}
+
+function hitEllipse(piece, pos, touch) {
+  const touchRadius = touch ? 23 / view.scale : 0;
+  const rx = Math.max(piece.rx + 4, touchRadius);
+  const ry = Math.max(piece.ry + 4, touchRadius);
+  const local = rotated(pos.x - piece.x, pos.y - piece.y, -(piece.angle ?? 0));
+  return Math.hypot(local.x / rx, local.y / ry) <= 1;
+}
+
+function getHit(pos, touch) {
+  const pickedArm = state.selection?.type === "vhh" ? state.selection.piece : null;
+  const hits = state.targets.filter(piece => hitEllipse(piece, pos, touch))
+    .sort((a, b) => Math.hypot(pos.x - a.x, pos.y - a.y) - Math.hypot(pos.x - b.x, pos.y - b.y));
+  const match = pickedArm?.boundTo === null && hits.find(piece => canDock(pickedArm, piece));
+  if (match) return { type: "target", piece: match };
+  const target = hits[0];
+  const arm = state.vhhs.slice().reverse().find(piece => hitEllipse(piece, pos, touch));
+  if (arm && (!target || (!target.membrane && arm.boundTo === null))) return { type: "vhh", piece: arm };
+  if (target) return { type: "target", piece: target };
+  const fc = state.fcNode;
+  if (fc) {
+    const local = rotated(pos.x - fc.x, pos.y - fc.y, -fc.angle);
+    if (Math.abs(local.x) <= fc.w / 2 + 5 && Math.abs(local.y) <= fc.h / 2 + 5) {
+      return { type: "fc", piece: fc };
+    }
+  }
+  return null;
+}
+
+canvas.addEventListener("pointerdown", event => {
+  if (state.drag || event.button !== 0) return;
+  const pos = getPointerPos(event);
+  const hit = getHit(pos, event.pointerType === "touch");
+  if (!hit) {
+    setSelection(null);
+    return;
+  }
+  state.approach = null;
+  state.drag = {
+    ...hit, pointerId: event.pointerId, moved: false, start: pos,
+    offsetX: pos.x - hit.piece.x, offsetY: pos.y - hit.piece.y
+  };
+  canvas.setPointerCapture(event.pointerId);
+});
+
+function movePiece(item, x, y) {
+  state.started = true;
+  const { type, piece } = item;
+  if (type === "vhh" && piece.boundTo !== null) {
+    const target = state.targets[piece.boundTo];
+    if (Math.hypot(x - piece.x, y - piece.y) <= 45) return;
+    releaseArm(piece);
+    logStatus(`Pulled VHH-${piece.letter} off target ${target.letter}.`);
+  } else if (type === "vhh" && state.drag === item) {
+    const { target, distance } = nearestTarget(piece, x, y, true);
+    if (distance <= 32) {
+      aimAtTarget(piece, target);
+      x = target.x;
+      y = dockY(target);
+    }
+  }
+  clampPiece(piece, x, y);
+  piece.vx = 0;
+  piece.vy = 0;
+  if (piece.omega !== undefined) piece.omega = 0;
+}
+
+canvas.addEventListener("pointermove", event => {
+  const drag = state.drag;
+  if (!drag || drag.pointerId !== event.pointerId) return;
+  const pos = getPointerPos(event);
+  if (!drag.moved && Math.hypot(pos.x - drag.start.x, pos.y - drag.start.y) * view.scale < 5) return;
+  if (!drag.moved) {
+    drag.moved = true;
+    setSelection(null);
+    canvas.classList.add("is-dragging");
+  }
+  movePiece(drag, pos.x - drag.offsetX, pos.y - drag.offsetY);
+});
+
+function finishDrag() {
+  if (!state.drag) return;
+  const { pointerId } = state.drag;
+  state.drag = null;
+  canvas.classList.remove("is-dragging");
+  if (canvas.hasPointerCapture(pointerId)) canvas.releasePointerCapture(pointerId);
+}
+
+canvas.addEventListener("pointerup", event => {
+  const drag = state.drag;
+  if (!drag || drag.pointerId !== event.pointerId) return;
+  finishDrag();
+  const { type, piece, moved } = drag;
+  if (moved) {
+    if (type === "vhh" && piece.boundTo === null) {
+      const { target, distance } = nearestTarget(piece, piece.x, piece.y, true);
+      if (distance <= 32) dockArm(piece, target);
+    }
+    return;
+  }
+
+  const pickedArm = state.selection?.type === "vhh" ? state.selection.piece : null;
+  if (type === "target" && pickedArm) {
+    if (canDock(pickedArm, piece)) approachTarget(pickedArm, piece);
+    else if (pickedArm.boundTo === null) {
+      logStatus(piece.site === pickedArm.site ? "That target is occupied. Try another copy."
+        : `${pickedArm.name} matches target ${pickedArm.letter}. Try that letter.`);
+    }
+  } else {
+    setSelection({ type, piece });
+  }
+});
+
+for (const eventType of ["pointercancel", "lostpointercapture"]) {
+  canvas.addEventListener(eventType, event => {
+    if (state.drag?.pointerId === event.pointerId) finishDrag();
+  });
+}
+
+canvas.addEventListener("keydown", event => {
+  const offsets = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+  if (event.key === " ") {
+    const pieces = [
+      ...state.vhhs.map(piece => ({ type: "vhh", piece })),
+      ...state.targets.map(piece => ({ type: "target", piece }))
+    ];
+    if (state.fcNode) pieces.push({ type: "fc", piece: state.fcNode });
+    const index = pieces.findIndex(item => item.piece === state.selection?.piece);
+    setSelection(pieces[(index + 1) % pieces.length]);
+  } else if (event.key === "Enter" && state.selection?.type === "vhh") {
+    approachTarget(state.selection.piece);
+  } else if (event.key === "Escape") {
+    setSelection(null);
+    state.approach = null;
+    logStatus(readyMessage);
+  } else if (state.allowRotation && (event.key === "[" || event.key === "]")
+      && (state.selection?.type === "vhh" || state.selection?.type === "fc")) {
+    const piece = state.selection.piece;
+    piece.omega = 0;
+    state.started = true;
+    rotatePiece(piece, (event.key === "[" ? -1 : 1) * Math.PI / 12);
+  } else if (offsets[event.key] && state.selection) {
+    const { type, piece } = state.selection;
+    const [dx, dy] = offsets[event.key];
+    const step = event.shiftKey || (type === "vhh" && piece.boundTo !== null) ? 49 : 12;
+    state.approach = null;
+    movePiece(state.selection, piece.x + dx * step, piece.y + dy * step);
+    if (type === "vhh" && piece.boundTo === null && !piece.blockAutoDock) {
+      const { target, distance } = nearestTarget(piece);
+      if (distance <= 32) dockArm(piece, target);
+    }
+  } else {
+    return;
+  }
+  event.preventDefault();
+});
+
+function isHeld(piece) {
+  return state.drag?.piece === piece || state.approach?.arm === piece;
+}
+
+function updateHud(peakTension, peakCompression) {
+  const boundCount = state.vhhs.filter(arm => arm.boundTo !== null).length;
+  const allBound = boundCount === state.vhhs.length && boundCount > 0;
+  writeText(statBound, `${boundCount} / ${state.vhhs.length}`);
+  statBound.style.color = allBound ? "var(--success)" : "";
+  writeText(statTension, formatForce(peakTension));
+  writeText(statCompression, formatForce(peakCompression));
+  statTension.dataset.level = tensionLevel(peakTension);
+  const strainPenalty = Math.max(0.05, Math.exp(-peakTension / 25));
+  const avidity = boundCount < 2 ? 1 : Math.pow(12, boundCount - 1) * strainPenalty;
+  writeText(statAvidity, avidity >= 1000 ? `${(avidity / 1000).toFixed(1)}k×` : `${avidity.toFixed(1)}×`);
+  updatePalette();
+  updateBridge();
+
+  if (allBound) {
+    state.allBoundSince ??= state.time;
+    if (!state.celebration && state.time - state.allBoundSince > 0.42) {
+      state.celebration = { time: state.time, points: state.targets.map(({ x, y, color }) => ({ x, y, color })) };
+      logStatus("Full house! Every arm found its target.", "win");
+    }
+  } else {
+    state.allBoundSince = null;
+    state.celebration = null;
+  }
+}
+
+function updateBridge() {
+  if (state.mobility !== "membrane_two") return;
+  const occupiedSides = new Set();
+  for (const arm of state.vhhs) {
+    if (arm.boundTo !== null) occupiedSides.add(state.targets[arm.boundTo].membrane);
+  }
+  const bridged = occupiedSides.size === 2;
+  const badge = get("bridgeState");
+  writeText(badge, bridged ? "Cells bridged" : "Cells unbridged");
+  badge.dataset.bridged = bridged;
+  if (bridged && !state.bridged) logStatus("Cell bridge! This antibody is holding both membranes.", "win");
+  state.bridged = bridged;
+}
+
+function torqueAt(pivot, point, fx, fy) {
+  return (point.x - pivot.x) * fy - (point.y - pivot.y) * fx;
+}
+
+function newLoad() {
+  return { ax: 0, ay: 0, fx: 0, fy: 0, torque: 0, tension: 0, ux: 0, uy: 0 };
+}
+
+function addArmLoad(load, vector, direction, torque) {
+  load.torque += torque;
+  load.ax += vector.ax * direction;
+  load.ay += vector.ay * direction;
+  load.fx += vector.fx * direction;
+  load.fy += vector.fy * direction;
+  if (vector.tension <= load.tension) return;
+  load.tension = vector.tension;
+  load.ux = vector.ux * direction;
+  load.uy = vector.uy * direction;
+}
+
+function applyArmLoad(arm, load, membranes) {
+  checkRupture(arm, load.tension, load.ux, load.uy);
+  if (arm.boundTo === null) {
+    integrateRotation(arm, load.torque, .000025);
+    if (!isHeld(arm)) {
+      arm.vx += load.ax;
+      arm.vy += load.ay;
+    }
+    return;
+  }
+
+  const target = state.targets[arm.boundTo];
+  if (state.allowRotation) {
+    const hingeTorque = torqueAt(dockPivot(target), arm, load.fx, load.fy) - DOCK_TILT_STIFFNESS * arm.angle;
+    integrateRotation(arm, load.torque + hingeTorque, .000017);
+  }
+  if (target.membrane) {
+    const membrane = membranes[target.membrane];
+    membrane.fx += load.fx;
+    membrane.fy += load.fy;
+    membrane.bonds++;
+  }
+  if (state.mobility !== "fixed" && !isHeld(target)) {
+    target.vx += load.ax * .35;
+    if (!target.membrane) target.vy += load.ay * .35;
+  }
+}
+
+function applyUnlinkedContacts(armLoads, fcLoad) {
+  const getLoad = piece => piece === state.fcNode ? fcLoad : armLoads[piece.id];
+  for (const [from, to] of state.packingPairs) {
+    const geometry = contactGeometry(from, to);
+    if (geometry.gapNm >= 0) continue;
+    const force = -geometry.gapNm * DOMAIN_CONTACT_RATE;
+    const accel = Math.min(4.5, force * .045);
+    const { contactX: ux, contactY: uy, fromSlope, toSlope } = geometry;
+    const vector = { fx: -ux * force, fy: -uy * force, ax: -ux * accel, ay: -uy * accel, tension: 0 };
+    addArmLoad(getLoad(from), vector, 1, -force * fromSlope);
+    addArmLoad(getLoad(to), vector, -1, -force * toSlope);
+  }
+}
+
+function emptyMembraneLoads() {
+  return { top: { fx: 0, fy: 0, bonds: 0 }, bottom: { fx: 0, fy: 0, bonds: 0 } };
+}
+
+function directedLoad(force, positive, negative) {
+  if (Math.abs(force) < .05) return "0.0 pN";
+  return `${formatForce(Math.abs(force))} ${force > 0 ? positive : negative}`;
+}
+
+function updateMembraneForces({ top, bottom }, advance) {
+  if (!hasMembranes()) return;
+  writeText(get("cell1Load"), directedLoad(top.fy, "inward", "outward"));
+  writeText(get("cell1Shear"), directedLoad(top.fx, "right", "left"));
+  if (state.mobility !== "membrane_two") return;
+  writeText(get("cell2Load"), directedLoad(-bottom.fy, "inward", "outward"));
+  writeText(get("cell2Shear"), directedLoad(bottom.fx, "right", "left"));
+
+  const bridged = top.bonds > 0 && bottom.bonds > 0;
+  // With a fixed midplane, the upper and lower rails each move half of a gap change.
+  // Project only a continuous cell bridge onto the gap, rather than a one-sided tether.
+  const gapLoad = bridged ? (bottom.fy - top.fy) / 2 : 0;
+  const surfacePush = SURFACE_PUSH_RATE * Math.max(0, SURFACE_CLEARANCE_NM - state.gapNm);
+  const net = gapLoad + surfacePush;
+  writeText(get("surfaceLoad"), formatForce(surfacePush));
+  writeText(get("gapLoad"), directedLoad(net, "opening", "closing"));
+
+  writeText(get("topForce"), get("cell1Load").textContent);
+  writeText(get("bottomForce"), get("cell2Load").textContent);
+  writeText(get("netForce"), get("gapLoad").textContent);
+  if (state.floatGap) {
+    get("cellGap").value = state.gapNm;
+    writeText(get("cellGapValue"), state.gapNm.toFixed(1) + " nm");
+    get("cellGap").setAttribute("aria-valuetext", get("cellGapValue").textContent);
+  }
+  let description = "Pinned";
+  if (state.floatGap) {
+    const step = Math.max(-MAX_GAP_STEP, Math.min(MAX_GAP_STEP, net * GAP_MOBILITY));
+    const next = Math.max(MIN_CELL_GAP, Math.min(MAX_CELL_GAP, state.gapNm + step));
+    if (Math.abs(net) <= GAP_FORCE_TOLERANCE) description = bridged ? "Balanced" : "Waiting for bridge";
+    else if (next === state.gapNm) description = "At gap limit";
+    else {
+      description = step > 0 ? "Opening" : "Closing";
+      if (advance) setMembraneGap(next);
+    }
+  }
+  writeText(get("liveGapBadge"), `${state.gapNm.toFixed(1)} nm · ${description}`);
+}
+
+function checkRupture(arm, tension, ux, uy) {
+  if (arm.boundTo === null) return;
+  const limit = kdToRuptureForce(arm.affinity.kd);
+  if (tension <= limit) return;
+  const target = state.targets[arm.boundTo];
+  releaseArm(arm);
+  arm.vx += ux * 6;
+  arm.vy += uy * 6;
+  logStatus(`${arm.label} popped off ${target.label.toLowerCase()} at ${formatForce(tension)} (limit ${limit.toFixed(0)} pN).`, "alert");
+}
+
+// Physics integration step
+function stepPhysics() {
+  state.time += 0.04;
+  advanceApproach();
+  let peakTension = 0;
+  let peakCompression = 0;
+  const membranes = emptyMembraneLoads();
+  const armLoads = state.vhhs.map(newLoad);
+  const fcLoad = newLoad();
+
+  // Snap bound VHHs to their targets
+  state.vhhs.forEach(v => {
+    if (v.boundTo !== null) {
+      const t = state.targets[v.boundTo];
+      snapToTarget(v, t);
+      v.vx = 0;
+      v.vy = 0;
+    }
+  });
+
+  for (const linker of state.linkers) {
+    const geometry = linkerGeometry(linker);
+    const { ux, uy, spanNm, contactX, contactY } = geometry;
+    const forces = getLinkerForces(linker, geometry);
+    linker.ux = ux;
+    linker.uy = uy;
+    linker.forces = forces;
+    linker.updateReadings(forces, spanNm);
+    peakTension = Math.max(peakTension, forces.net);
+    peakCompression = Math.max(peakCompression, -forces.net);
+
+    if (!state.started) continue;
+    // Retain raw forces for the membrane loads and limit only the motion of free pieces.
+    const accel = Math.max(-4.5, Math.min(forces.net * .045, 4.5));
+    const contactAccel = Math.min(4.5, forces.contact * .045);
+    const vector = {
+      ax: ux * accel - contactX * contactAccel,
+      ay: uy * accel - contactY * contactAccel,
+      fx: ux * forces.net - contactX * forces.contact,
+      fy: uy * forces.net - contactY * forces.contact,
+      tension: forces.net, ux, uy
+    };
+    const from = linker.fromType === "fc" ? state.fcNode : state.vhhs[linker.fromIdx];
+    const to = state.vhhs[linker.toIdx];
+    let fromTorque = 0;
+    let toTorque = 0;
+    if (state.allowRotation) {
+      const chainForce = Math.max(-220, Math.min(220, forces.net));
+      const tx = ux * chainForce;
+      const ty = uy * chainForce;
+      fromTorque = torqueAt(from, geometry.start, tx, ty) - forces.contact * geometry.fromSlope;
+      toTorque = torqueAt(to, geometry.end, -tx, -ty) - forces.contact * geometry.toSlope;
+    }
+    addArmLoad(from === state.fcNode ? fcLoad : armLoads[from.id], vector, 1, fromTorque);
+    addArmLoad(armLoads[to.id], vector, -1, toTorque);
+  }
+
+  if (!state.started) {
+    updateMembraneForces(membranes, true);
+    moveTargets();
+    updateHud(peakTension, peakCompression);
+    return;
+  }
+
+  if (state.allowRotation) applyUnlinkedContacts(armLoads, fcLoad);
+  state.vhhs.forEach((arm, index) => applyArmLoad(arm, armLoads[index], membranes));
+
+  // Gentle thermal jitter and damping on unbound VHHs
+  state.vhhs.forEach(v => {
+    if (v.boundTo === null && !isHeld(v)) {
+      if (state.freeModel) diffuseDomain(v, 2.35);
+      else if (!reduceMotion.matches) {
+        v.vx += (Math.random() - 0.5) * 0.25;
+        v.vy += (Math.random() - 0.5) * 0.25;
+      }
+      v.x += v.vx;
+      v.y += v.vy;
+      v.vx *= 0.85;
+      v.vy *= 0.85;
+      clampPiece(v);
+
+      // Auto-dock if thermal motion brushes closely past matching target
+      const { target, distance } = nearestTarget(v);
+      if (distance > 34) v.blockAutoDock = false;
+      if (distance < 24 && !v.blockAutoDock && state.time >= v.autoDockAfter) dockArm(v, target);
+    }
+  });
+
+  // Damping on Fc node
+  if (state.fcNode && !isHeld(state.fcNode)) {
+    if (state.freeModel) diffuseDomain(state.fcNode, 1.35);
+    integrateRotation(state.fcNode, fcLoad.torque, .000008);
+    state.fcNode.vx += fcLoad.ax * .5;
+    state.fcNode.vy += fcLoad.ay * .5;
+    state.fcNode.x += state.fcNode.vx;
+    state.fcNode.y += state.fcNode.vy;
+    state.fcNode.vx *= 0.82;
+    state.fcNode.vy *= 0.82;
+    clampPiece(state.fcNode);
+  }
+
+  updateMembraneForces(membranes, true);
+  moveTargets();
+  updateHud(peakTension, peakCompression);
+}
+
+function moveTargets() {
+  if (state.mobility === "fixed") return;
+  if (hasMembranes()) {
+    // Neighboring antigen heads repel gently along a shared rail.
+    const targets = state.targets;
+    for (let index = 0; index < targets.length; index++) {
+      const left = targets[index];
+      for (const right of targets.slice(index + 1)) {
+        if (left.membrane !== right.membrane) continue;
+        const offset = right.x - left.x;
+        const push = Math.max(0, 44 - Math.abs(offset)) * .1 * (offset < 0 ? -1 : 1);
+        if (!isHeld(left)) left.vx -= push;
+        if (!isHeld(right)) right.vx += push;
+      }
+    }
+  }
+  for (const target of state.targets) {
+    if (isHeld(target)) continue;
+    if (state.freeModel) {
+      target.x += brownianStep(1.15);
+      if (!target.membrane) target.y += brownianStep(1.15);
+    }
+    const drift = !state.freeModel && target.membrane && !reduceMotion.matches ? (Math.random() - .5) * 1.2 : 0;
+    clampPiece(target, target.x + target.vx + drift, target.y + target.vy);
+    target.vx *= .82;
+    target.vy *= .82;
+    const arm = occupyingArm(target);
+    if (arm) snapToTarget(arm, target);
+  }
+}
+
+function pill(x, y, w, h, radius, fill, stroke) {
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, radius);
+  if (fill) {
+    ctx.fillStyle = fill;
+    ctx.fill();
+  }
+  if (stroke) {
+    ctx.strokeStyle = stroke;
+    ctx.stroke();
+  }
+}
+
+function drawMembranes() {
+  if (!hasMembranes()) return;
+  const sides = state.mobility === "membrane_two" ? ["top", "bottom"] : ["top"];
+  ctx.save();
+  ctx.lineWidth = 1.2;
+  for (const side of sides) {
+    const y = membraneY(side);
+    const outside = side === "top" ? 0 : view.height;
+    ctx.fillStyle = side === "top" ? "#e4ebd7" : "#eee0d7";
+    ctx.fillRect(0, Math.min(y, outside), view.width, Math.abs(y - outside));
+    ctx.fillStyle = side === "top" ? "#afc8a6" : "#d7afa1";
+    ctx.fillRect(0, y - 4, view.width, 8);
+    ctx.strokeStyle = side === "top" ? "#66846a" : "#aa7565";
+    ctx.fillStyle = side === "top" ? "#d1e0c0" : "#efd2c3";
+    for (let x = 5; x < view.width; x += 11) {
+      for (const dy of [-4, 4]) {
+        ctx.beginPath();
+        ctx.arc(x, y + dy, 2.3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+    }
+    ctx.textAlign = "right";
+    ctx.textBaseline = "middle";
+    ctx.font = "750 12px system-ui";
+    ctx.fillStyle = INK;
+    ctx.fillText(side === "top" ? "Cell 1" : "Cell 2", view.width - 14, y + (side === "top" ? -16 : 16));
+  }
+  ctx.restore();
+}
+
+function drawTarget(target) {
+  const isBound = Boolean(occupyingArm(target));
+  const selected = state.selection;
+  const isMatch = selected?.type === "vhh" && selected.piece.site === target.site && !isBound;
+  const focused = selected?.piece === target;
+  const { x, y, rx, ry, color } = target;
+  ctx.save();
+  ctx.translate(x, y);
+
+  if (target.membrane) {
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(0, target.armTip * (MEMBRANE_STALK + 3));
+    ctx.strokeStyle = "#614c40";
+    ctx.lineWidth = 3;
+    ctx.stroke();
+  }
+
+  ctx.beginPath();
+  ctx.ellipse(0, 1, rx + 3, ry + 3, 0, 0, Math.PI * 2);
+  ctx.fillStyle = isMatch || focused ? "#f1dfb9" : "#fff7e6";
+  ctx.fill();
+  ctx.beginPath();
+  ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+  ctx.setLineDash(isBound ? [] : [3.5, 3.5]);
+  ctx.strokeStyle = isMatch || focused ? "#884d2e" : "#7e6758";
+  ctx.lineWidth = isMatch || focused ? 2.1 : 1.4;
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  ctx.beginPath();
+  ctx.ellipse(0, 0, rx - 4, ry - 4, 0, 0, Math.PI * 2);
+  ctx.fillStyle = color;
+  ctx.globalAlpha = .48;
+  ctx.fill();
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = INK;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.font = "800 17px system-ui";
+  ctx.fillText(target.letter, 0, 0.5);
+  ctx.restore();
+}
+
+function linkerColor(force) {
+  return force < -.05 ? COMPRESSION_COLOR : TENSION_COLORS[tensionLevel(force)];
+}
+
+function drawLinker(linker, geometry) {
+  const preset = getLinkerPreset(linker);
+  const { start, end, ux, uy, spanNm } = geometry;
+  const nx = -uy;
+  const ny = ux;
+  const force = linker.forces?.net ?? 0;
+  const ratio = spanNm / preset.L0;
+  const mx = (start.x + end.x) / 2;
+  const my = (start.y + end.y) / 2;
+
+  ctx.save();
+  ctx.lineJoin = "round";
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.moveTo(start.x, start.y);
+  if (preset.type === "coil" && spanNm > .05 && ratio < .9) {
+    const waves = Math.max(2, Math.min(7, Math.round(preset.aa / 6)));
+    const amplitude = Math.min(11, spanNm * PX_PER_NM / (waves * 2)) * (1 - ratio);
+    const phase = reduceMotion.matches ? 0 : Math.sin(state.time) * .13;
+    for (let segment = 0; segment < waves; segment++) {
+      const t = (segment + .5) / waves;
+      const bend = (segment % 2 === 0 ? 1 : -1) * amplitude * (1 + phase);
+      const tip = (segment + 1) / waves;
+      ctx.quadraticCurveTo(
+        start.x + (end.x - start.x) * t + nx * bend * 2,
+        start.y + (end.y - start.y) * t + ny * bend * 2,
+        start.x + (end.x - start.x) * tip, start.y + (end.y - start.y) * tip
+      );
+    }
+  } else {
+    ctx.lineTo(end.x, end.y);
+  }
+  ctx.lineWidth = preset.type === "hinge" ? 4.5 : 3;
+  ctx.strokeStyle = linkerColor(force);
+  ctx.stroke();
+
+  if (preset.type === "hinge" && spanNm * PX_PER_NM > 18) {
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = "#ffd280";
+    for (const offset of [-4, 4]) {
+      const x = mx + ux * offset;
+      const y = my + uy * offset;
+      ctx.beginPath();
+      ctx.moveTo(x - nx * 5, y - ny * 5);
+      ctx.lineTo(x + nx * 5, y + ny * 5);
+      ctx.stroke();
+    }
+  }
+
+  ctx.fillStyle = linkerColor(force);
+  for (const { x, y } of [start, end]) {
+    ctx.beginPath();
+    ctx.arc(x, y, 2.4, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawGlycan(linker, geometry) {
+  if (linker.settings.glycan === "none") return;
+  const { start, end, ux, uy } = geometry;
+  const radius = GLYCAN_RADII[linker.settings.glycan] * PX_PER_NM;
+  const crowded = (linker.forces?.glycan ?? 0) > .05;
+  const color = crowded ? COMPRESSION_COLOR : "#347063";
+  const x = (start.x + end.x) / 2;
+  const y = (start.y + end.y) / 2;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(Math.atan2(uy, ux));
+  ctx.strokeStyle = color;
+  ctx.fillStyle = crowded ? "#d7acd9" : "#b5dfc6";
+  const lift = Math.max(12, radius * .7);
+  const branch = Math.max(5, radius * .46);
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.lineTo(0, -lift);
+  ctx.moveTo(-branch, -lift * .78);
+  ctx.lineTo(0, -lift * .52);
+  ctx.lineTo(branch, -lift * .78);
+  ctx.lineWidth = 1.65;
+  ctx.stroke();
+  for (const [bx, by] of [[0, -lift], [-branch, -lift * .78], [branch, -lift * .78]]) {
+    ctx.beginPath();
+    ctx.arc(bx, by, 3.8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawLinkerReading(linker, { start, end, spanNm }) {
+  const force = linker.forces?.net ?? 0;
+  const direction = force < -.05 ? "push" : "pull";
+  const message = `${spanNm.toFixed(1)} nm · ${formatForce(Math.abs(force))} ${direction}`;
+  ctx.save();
+  ctx.font = "750 13px system-ui";
+  const width = ctx.measureText(message).width + 12;
+  const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+  const x = clamp((start.x + end.x) / 2, width / 2 + 3, view.width - width / 2 - 3);
+  const y = clamp((start.y + end.y) / 2 - 37 - (linker.id % 2) * 12, 13, view.height - 13);
+  ctx.lineWidth = 1;
+  pill(x - width / 2, y - 11, width, 21, 7, "#fff9ea", "#d7bf9a");
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillStyle = linkerColor(force);
+  ctx.fillText(message, x, y);
+  ctx.restore();
+}
+
+function drawFc() {
+  const fc = state.fcNode;
+  if (!fc) return;
+  const hinge = FC_HINGES[state.fcHinge];
+  ctx.save();
+  ctx.translate(fc.x, fc.y);
+  ctx.rotate(fc.angle);
+  ctx.lineWidth = 1.6;
+  const halfW = fc.w / 2;
+  const halfH = fc.h / 2;
+  const offset = fcChainOffset(fc);
+  if (state.selection?.piece === fc) pill(-halfW - 4, -halfH - 3, fc.w + 8, fc.h + 6, 14, "#f2d9a7", "#a16b37");
+  for (const side of [-1, 1]) {
+    const x = offset * side;
+    pill(x - 22, -halfH, 44, halfH - 5, 19, "#f4d391", "#765137");
+    pill(x - 18, 0, 36, halfH, 15, "#dfae79", "#765137");
+    ctx.font = "800 11px system-ui";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = INK;
+    ctx.fillText("CH2", x, -halfH / 2);
+    ctx.fillText("CH3", x, halfH / 2);
+  }
+  const bridges = Math.min(hinge.ss, 5);
+  ctx.strokeStyle = "#a86629";
+  for (let index = 0; index < bridges; index++) {
+    const y = -43 + index * 6;
+    ctx.beginPath();
+    ctx.moveTo(-4, y);
+    ctx.lineTo(4, y);
+    ctx.stroke();
+  }
+  ctx.font = "700 12px system-ui";
+  ctx.fillStyle = INK;
+  ctx.fillText(`Fc · ${hinge.ss} S–S`, 0, halfH + 11);
+  ctx.restore();
+}
+
+function drawCdrLoops(tip) {
+  ctx.save();
+  ctx.scale(1, -tip);
+  const loops = [
+    { left: -15, right: -7, height: -34 },
+    { left: -7, right: 2, height: -41 },
+    { left: 2, right: 14, height: -49 }
+  ];
+  ctx.lineCap = "round";
+  ctx.lineWidth = 4;
+  for (const [index, loop] of loops.entries()) {
+    ctx.beginPath();
+    ctx.moveTo(loop.left, -25);
+    ctx.bezierCurveTo(loop.left - 3, loop.height, loop.right + 1, loop.height, loop.right, -26);
+    ctx.strokeStyle = CDR_COLORS[index];
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawPort(arm, label) {
+  const port = vhhPort(arm, label);
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(port.x, port.y, 6.6, 0, Math.PI * 2);
+  ctx.fillStyle = "#fff8e7";
+  ctx.fill();
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = INK;
+  ctx.stroke();
+  ctx.font = "850 9px system-ui";
+  ctx.textBaseline = "middle";
+  ctx.textAlign = "center";
+  ctx.fillStyle = INK;
+  ctx.fillText(label, port.x, port.y + .4);
+  ctx.restore();
+}
+
+function drawArm(arm) {
+  const { x, y, rx, ry, color, letter } = arm;
+  const selected = state.selection?.piece === arm || state.approach?.arm === arm;
+  const bound = arm.boundTo !== null;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(arm.angle);
+
+  ctx.beginPath();
+  ctx.ellipse(1, 3, rx + 1, ry, 0, 0, 2 * Math.PI);
+  ctx.fillStyle = "#533a2929";
+  ctx.fill();
+  if (bound || selected) {
+    ctx.beginPath();
+    const halo = selected ? 5 : 3;
+    ctx.ellipse(0, 0, rx + halo, ry + halo, 0, 0, Math.PI * 2);
+    ctx.strokeStyle = selected ? "#984c2b" : "#3c7658";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
+
+  ctx.beginPath();
+  ctx.ellipse(0, 0, rx, ry, 0, 0, 2 * Math.PI);
+  ctx.fillStyle = color;
+  ctx.fill();
+  ctx.strokeStyle = "#594538";
+  ctx.lineWidth = 1.65;
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.ellipse(arm.tip === -1 ? -9 : 9, -15, 4, 2.5, -.45, 0, 2 * Math.PI);
+  ctx.fillStyle = "#ffffff82";
+  ctx.fill();
+  drawCdrLoops(arm.tip);
+
+  ctx.fillStyle = INK;
+  for (const eye of [-7, 7]) {
+    ctx.beginPath();
+    ctx.arc(eye, -5, 1.9, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.beginPath();
+  ctx.arc(0, -3, 3.2, .16, Math.PI - .16);
+  ctx.lineCap = "round";
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 1.25;
+  ctx.stroke();
+  ctx.fillStyle = "#993c3233";
+  pill(-14, -2, 5, 3, 2, ctx.fillStyle);
+  pill(9, -2, 5, 3, 2, ctx.fillStyle);
+
+  ctx.fillStyle = INK;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.font = "850 14px system-ui";
+  const label = rotated(0, 10, arm.angle);
+  ctx.rotate(-arm.angle);
+  ctx.fillText(letter, label.x, label.y);
+  ctx.restore();
+  for (const terminus of ["N", "C"]) drawPort(arm, terminus);
+}
+
+function drawCelebration() {
+  if (!state.celebration || reduceMotion.matches) return;
+  const age = (state.time - state.celebration.time) / 1.7;
+  if (age >= 1) return;
+  ctx.save();
+  ctx.globalAlpha = 1 - age;
+  for (const point of state.celebration.points) {
+    ctx.fillStyle = point.color;
+    for (let index = 0; index < 7; index++) {
+      const angle = index * Math.PI * 2 / 7;
+      const distance = 26 + age * (36 + index * 3);
+      const x = point.x + Math.cos(angle) * distance;
+      const y = point.y + Math.sin(angle) * distance;
+      ctx.beginPath();
+      ctx.arc(x, y, 2.4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  ctx.restore();
+}
+
+function drawScale() {
+  const x = 14;
+  const y = view.height - 16;
+  ctx.save();
+  ctx.strokeStyle = "#7e6758";
+  ctx.fillStyle = "#67584e";
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(x, y - 3);
+  ctx.lineTo(x, y + 3);
+  ctx.moveTo(x, y);
+  ctx.lineTo(x + PX_PER_NM * 2, y);
+  ctx.moveTo(x + PX_PER_NM * 2, y - 3);
+  ctx.lineTo(x + PX_PER_NM * 2, y + 3);
+  ctx.stroke();
+  ctx.font = "700 12px system-ui";
+  ctx.textBaseline = "middle";
+  ctx.fillText("2 nm", x + PX_PER_NM * 2 + 6, y);
+  ctx.restore();
+}
+
+function drawHoofprints() {
+  ctx.save();
+  ctx.fillStyle = "#a97c4c42";
+  for (const [x, y, angle] of [[view.width - 45, 24, .45], [view.width - 24, 43, .28]]) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    for (const toe of [-3, 3]) {
+      ctx.beginPath();
+      ctx.ellipse(toe, 0, 2.3, 5, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
+function draw() {
+  ctx.clearRect(0, 0, view.width, view.height);
+  if (hasMembranes()) drawMembranes();
+  else drawHoofprints();
+  state.targets.forEach(drawTarget);
+  const diagrams = state.linkers.map(linker => [linker, linkerGeometry(linker)]);
+  for (const [linker, geometry] of diagrams) drawLinker(linker, geometry);
+  drawFc();
+  state.vhhs.forEach(drawArm);
+  for (const [linker, geometry] of diagrams) {
+    drawGlycan(linker, geometry);
+    if (state.showReadouts) drawLinkerReading(linker, geometry);
+  }
+  drawScale();
+  drawCelebration();
+}
+
+resizeCanvas();
+rebuildConstruct();
+new ResizeObserver(resizeCanvas).observe(canvas);
+window.addEventListener("resize", resizeCanvas);
+
+const timeStep = 1000 / 60;
+let previousTime = 0;
+let elapsed = 0;
+function loop(now) {
+  elapsed += previousTime ? Math.min(now - previousTime, timeStep * 5) : timeStep;
+  previousTime = now;
+  while (elapsed >= timeStep) {
+    stepPhysics();
+    elapsed -= timeStep;
+  }
+  draw();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
